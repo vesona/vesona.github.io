@@ -1,21 +1,40 @@
 ---
+import LabVideo from '../LabVideo.astro';
 import LabsPlaces from './LabsPlaces.astro';
 
+const shown = [
+  ['Scripting', 'Write it, then run it.', 'Nine tasks in Bash and PowerShell, with an editor beside the terminal. A script is checked by what it does. PowerShell runs on your own computer and is off until you allow it.',
+    'new-script', 'Recording of a scripting task: a first line is typed, run, and checked against the requirements.'],
+  ['Desktops', 'Work the way the job looks.', 'Linux problems and projects on the simulator have a desktop with files, services, disks, a firewall and more. There is also a small game.',
+    'new-desktop', 'Recording of the simulated Linux desktop: files, network tools, disks and the game Last Hop.'],
+  ['Network operations', 'Keep two sites working.', 'Take a shift for a company\u2019s head office and warehouse, or one planned change after hours. Find the trouble, fix it or pass it on, and tell the people it affects.',
+    'new-noc', 'Recording of a network operations shift: the board shows what people need, and an update is written to them.'],
+];
+
 const items = [
-  ['Walk in and fix it', 'A Linux office, a clinic, a warehouse, a security room, a hosting hall and a Rocky Linux basement, in first person.'],
-  ['Work with your hands', 'Plug in cables, configure switches and firewalls, swap a failed drive and talk to the people there.'],
-  ['Actions have consequences', 'In the security room time moves on. Weak spots can be used, and a report explains what happened.'],
-  ['A better practice server', 'Many more commands behave as on Ubuntu, and the terminal can show what Tab would fill in.'],
-  ['A desktop when you want one', 'Work on a simulated Linux server with windows, or stay in the terminal.'],
-  ['Settings in one place', 'Search, reset, export and import every setting, or ask your AI model to change one.'],
+  ['After a job', 'See each command that changed a simulated server and which checks it moved. Then see good ways to do it.'],
+  ['Respond in a SOC shift', 'Isolate a computer, block an address or reset a password, and see what your action changes.'],
+  ['Better projects', 'A new networking project. Backup, leaver and team folder projects ask for more.'],
+  ['Finding your way', 'Ctrl+K also finds things on a simulated computer. Back returns to where you were, and long lists can be filtered.'],
 ];
 ---
 
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
-  <p class="label text-accent mb-3">New in 0.5</p>
-  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Six places you can walk into.</h2>
+  <p class="label text-accent mb-3">New in 0.6</p>
+  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
-  <LabsPlaces />
+  {shown.map(([label, title, text, name, alt]) => (
+    <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16 reveal">
+      <div class="lg:col-span-4">
+        <p class="label mb-2">{label}</p>
+        <h3 class="font-serif text-3xl text-ink mb-4">{title}</h3>
+        <p class="text-muted leading-relaxed">{text}</p>
+      </div>
+      <div class="lg:col-span-8 min-w-0">
+        <LabVideo title={`Veyra Labs — ${label}`} name={name} label={alt} />
+      </div>
+    </article>
+  ))}
 
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
@@ -25,6 +44,11 @@ const items = [
       </li>
     ))}
   </ul>
+
+  <h3 class="font-serif text-3xl sm:text-4xl text-ink mt-20 mb-4">Six places you can walk into.</h3>
+  <p class="text-muted leading-relaxed max-w-3xl mb-8">A Linux office, a clinic, a warehouse, a security room, a hosting hall and a Rocky Linux basement, in first person. Plug in cables, swap a failed drive and talk to the people there.</p>
+
+  <LabsPlaces />
 
   <p class="text-sm text-muted mt-8">The 3D places are simulations with simplified networks. Two jobs in the basement need your own Rocky Linux VM.</p>
 </section>
