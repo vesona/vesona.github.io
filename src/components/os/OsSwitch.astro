@@ -6,13 +6,14 @@ const { menu = false } = Astro.props;
 
 <button type="button" role="switch" aria-checked="false" data-os-switch title={menu ? undefined : 'Show the site as a desktop or a phone'}
   class:list={['os-switch items-center gap-2 cursor-pointer text-sm text-ink whitespace-nowrap',
-    menu ? 'lg:hidden flex w-full py-2 pl-3' : 'hidden min-[360px]:inline-flex h-8 px-1.5 lg:px-2 border border-line rounded-[2px] bg-surface hover:border-rule']}>
+    menu ? 'flex w-full py-2 pl-3' : 'hidden min-[360px]:inline-flex h-8 px-1.5 lg:px-2 border border-line rounded-[2px] bg-surface hover:border-rule']}>
   <span class="os-track" aria-hidden="true"><span class="os-knob"></span></span>
   {!menu && (
-    <svg class="lg:hidden w-3.5 h-4" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="15" rx="2" /><path d="M5.5 13.5h3" /></svg>
+    <svg class="os-small w-3.5 h-4" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="15" rx="2" /><path d="M5.5 13.5h3" /></svg>
   )}
-  <span class:list={['lg:hidden', !menu && 'max-sm:sr-only']}>Phone view</span>
-  {!menu && <span class="hidden lg:inline">Desktop view</span>}
+  <span class:list={['os-phone-name', !menu && 'os-name']}>Phone view</span>
+  <span class:list={['os-tablet-name', !menu && 'os-name']}>Tablet view</span>
+  {!menu && <span class="os-desk-name os-name">Desktop view</span>}
 </button>
 
 <style is:global>
@@ -37,12 +38,33 @@ const { menu = false } = Astro.props;
     .os-track { border-color: CanvasText; }
   }
 
+  /*
+   * One switch, named for what it gives on this screen: a desktop where there is room to arrange windows, otherwise
+   * a tablet or a phone. It goes by space, not by device. The same test is in the script below.
+   */
+  .os-tablet-name, .os-desk-name { display: none; }
+  @media (min-width: 600px) and (min-height: 600px) {
+    .os-phone-name { display: none; }
+    .os-tablet-name { display: inline; }
+  }
+  @media (min-width: 1024px) and (min-height: 520px) {
+    .os-phone-name, .os-tablet-name, .os-small { display: none; }
+    .os-desk-name { display: inline; }
+  }
+  /* Where the header is full, the switch keeps its name for screen readers only. */
+  @media (max-width: 639px), (min-width: 768px) and (max-width: 1023px) {
+    header > div .os-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (pointer: coarse) {
+    .os-switch { min-height: 40px; }
+  }
+
   /* The same page, shown inside a desktop window: the desktop has its own way around. */
   :root[data-in-window] body > header, :root[data-in-window] body > a[href='#main'] { display: none; }
 </style>
 
 <script>
-  const wide = () => matchMedia('(min-width: 1024px)').matches;
+  const wide = () => matchMedia('(min-width: 1024px) and (min-height: 520px)').matches;
   const load = () => (wide() ? import('../../scripts/os').then((os) => os.openDesktop) : import('../../scripts/os-phone').then((os) => os.openPhone));
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-os-switch]:not([data-bound])').forEach((button) => {

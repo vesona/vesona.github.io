@@ -104,3 +104,16 @@
   .os-dock svg { stroke: ButtonText; }
   .os-dock button[data-on]::after { background: Highlight; }
 }
+
+/* By touch, everything that is pressed or dragged is large enough for a finger. */
+@media (pointer: coarse) {
+  .os-title { height: 52px; }
+  .os-title button { width: 40px; height: 40px; font-size: 1.1rem; }
+  .os-title div { gap: 4px; right: 4px; }
+  .os-title span { max-width: calc(100% - 370px); margin-right: auto; padding-left: 14px; }
+  .os-move button { min-height: 44px; padding-inline: 16px; }
+  .os-grip { width: 40px; height: 40px; }
+}
+@media (pointer: coarse) and (max-width: 1023px) {
+  .os-title span { max-width: calc(100% - 110px); }
+}

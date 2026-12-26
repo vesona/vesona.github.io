@@ -31,6 +31,20 @@
 .vy-rail button { flex: 1; min-height: 44px; border: 1px solid var(--vy-line); border-radius: 4px; font: 600 0.95rem var(--font-sans); cursor: pointer; }
 .vy-rail button[aria-current] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
 
+/* A tablet, or any screen with room both ways: larger plates in a centred block, not a stretched phone. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .vy-status { padding-inline: 28px; font-size: 0.85rem; }
+  .vy-home { padding: 48px 32px; }
+  .vy-home h2 { font-size: 2rem; margin-bottom: 28px; }
+  .vy-home h2, .vy-home ul { max-width: 52rem; margin-inline: auto; }
+  .vy-home ul { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 16px; }
+  .vy-home button { min-height: 132px; padding: 18px; font-size: 1.1rem; }
+  .vy-home svg { width: 36px; height: 36px; }
+  .vy-rail { justify-content: center; }
+  .vy-rail button { flex: 0 1 16rem; min-height: 48px; }
+  .vy-app .os-doc { padding: 48px max(32px, calc((100% - 46rem) / 2)) 64px; font-size: 1.1rem; }
+}
+
 /* A phone on its side has little height to spare. */
 @media (max-height: 460px) {
   .vy-home { padding-block: 10px; }
