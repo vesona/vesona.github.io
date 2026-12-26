@@ -1,0 +1,63 @@
+/* The desktop view (scripts/os.ts). Its look follows the Linux desktop in Veyra Labs. */
+.os { position: fixed; inset: 0; z-index: 100; overflow: hidden; --wall: #cfdcec; --wave: #2f5c85; --chrome: #eef1f7; --pane: #fbfcfe; background: var(--wall); }
+:root[data-theme='dark'] .os { --wall: #171d2b; --wave: #2b4a6b; --chrome: #222734; --pane: #1a1e28; }
+.os[data-loading] { visibility: hidden; }
+:root[data-os] { overflow: hidden; }
+:root[data-os] body > :not(.os):not(script) { visibility: hidden; }
+
+.os-wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+.os-wall path { fill: var(--wave); opacity: 0.22; }
+.os-wall path:nth-child(2) { opacity: 0.34; }
+.os-wall path:nth-child(3) { opacity: 0.5; }
+
+.os-bar { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: color-mix(in srgb, var(--chrome) 88%, transparent); color: var(--ink); font: 0.8rem var(--font-mono); }
+.os-bar time { position: absolute; left: 50%; transform: translateX(-50%); }
+.os-bar .os-switch { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-sans); cursor: pointer; }
+
+.os-window { position: absolute; inset: 64px max(40px, 9vw) 112px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--pane); box-shadow: 0 24px 60px rgb(10 16 30 / 0.35); }
+.os-title { height: 36px; flex: none; display: grid; place-items: center; background: var(--chrome); border-bottom: 1px solid var(--line); font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.os-body { position: relative; flex: 1; overflow: hidden; }
+.os-body iframe { position: absolute; top: 0; left: 0; width: var(--os-width); height: var(--os-height); max-width: none; border: 0; background: var(--bg); transform: scale(var(--os-scale)); transform-origin: 0 0; }
+
+.os-dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; padding: 9px 12px; border-radius: 22px; background: color-mix(in srgb, var(--chrome) 82%, transparent); border: 1px solid var(--line); }
+.os-dock button { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--c); cursor: pointer; transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.os-dock button:is(:hover, :focus-visible) { transform: translateY(-6px) scale(1.08); }
+.os-dock button[data-on]::after { content: ''; position: absolute; bottom: -7px; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); }
+.os-dock svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.os-dock span { position: absolute; bottom: calc(100% + 14px); white-space: nowrap; padding: 2px 8px; border-radius: 6px; background: var(--chrome); color: var(--ink); font-size: 0.75rem; opacity: 0; pointer-events: none; }
+.os-dock button:is(:hover, :focus-visible) span { opacity: 1; }
+
+/* The switch. Going in, the picture of the page shrinks into the window and the desktop builds up around it. */
+:root[data-os-going] * { view-transition-name: none !important; }
+:root[data-os-going]::view-transition-old(root), :root[data-os-going]::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+
+:root[data-os-going='in']::view-transition-old(root) { z-index: 2; transform-origin: 0 0; animation: os-shrink 900ms cubic-bezier(0.65, 0, 0.25, 1) both !important; }
+@keyframes os-shrink {
+  0% { transform: none; clip-path: inset(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--os-x), calc(var(--os-y) - var(--os-head) * var(--os-scale))) scale(var(--os-scale)); clip-path: inset(var(--os-head) 0 var(--os-crop)); opacity: 0; }
+}
+:root[data-os-going='in'] .os-wall path { animation: os-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+:root[data-os-going='in'] .os-wall path:nth-child(2) { animation-delay: 250ms; }
+:root[data-os-going='in'] .os-wall path:nth-child(3) { animation-delay: 350ms; }
+@keyframes os-rise { from { transform: translateY(420px); } }
+:root[data-os-going='in'] .os-bar { animation: os-drop 500ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both; }
+@keyframes os-drop { from { transform: translateY(-100%); } }
+:root[data-os-going='in'] .os-title { animation: os-fade 300ms ease 700ms both; }
+@keyframes os-fade { from { opacity: 0; } }
+:root[data-os-going='in'] .os-dock { animation: os-up 500ms cubic-bezier(0.22, 1, 0.36, 1) 550ms both; }
+@keyframes os-up { from { translate: 0 140%; } }
+:root[data-os-going='in'] .os-dock button { animation: os-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(800ms + var(--i) * 60ms) both; }
+@keyframes os-pop { from { transform: translateY(40px) scale(0.3); opacity: 0; } }
+
+/* Going out, the window grows back to the whole screen and the desktop falls away. */
+:root[data-os-going='out'] .os-body { view-transition-name: os-page !important; }
+/* The site is already underneath; the desktop fades off it. */
+:root[data-os-going='out']::view-transition-new(root) { z-index: 1; }
+:root[data-os-going='out']::view-transition-old(root) { z-index: 2; animation: os-away 650ms ease 100ms both !important; }
+@keyframes os-away { to { opacity: 0; transform: scale(1.12); } }
+:root[data-os-going='out']::view-transition-old(os-page) { transform-origin: 0 0; animation: os-grow 700ms cubic-bezier(0.65, 0, 0.25, 1) both !important; }
+@keyframes os-grow {
+  85% { opacity: 1; }
+  100% { transform: translate(calc(-1 * var(--os-x)), calc(var(--os-head) - var(--os-y))) scale(var(--os-grow)); opacity: 0; }
+}

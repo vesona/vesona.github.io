@@ -1,0 +1,40 @@
+---
+// The switch that shows the site as a desktop. A sketch: it is on the front page only, and only on wide screens.
+// The desktop itself (scripts/os.ts and its styles) loads when somebody first reaches for the switch.
+---
+
+<button type="button" role="switch" aria-checked="false" data-os-switch title="Show the site as a desktop"
+  class="os-switch hidden lg:inline-flex items-center gap-2 h-8 px-2 cursor-pointer text-sm text-muted hover:text-ink">
+  <span class="os-track" aria-hidden="true"><span class="os-knob"><i></i><i></i></span></span>
+  <span>Desktop</span>
+</button>
+
+<style is:global>
+  .os-track { position: relative; width: 46px; height: 24px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sunk); transition: background-color 350ms ease, border-color 350ms ease; }
+  .os-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px; background: var(--muted); transition: left 420ms cubic-bezier(0.34, 1.56, 0.64, 1), width 180ms ease, border-radius 300ms ease, background-color 300ms ease; }
+  /* The knob is a plain dot that turns into a little window. */
+  .os-knob i { position: absolute; left: 4px; right: 4px; background: var(--accent); opacity: 0; transition: opacity 200ms ease 150ms, transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms; transform: scaleX(0); }
+  .os-knob i:first-child { top: 4px; height: 2px; }
+  .os-knob i:last-child { top: 8px; height: 6px; }
+  .os-switch:hover .os-knob, .os-switch:active .os-knob { width: 22px; }
+  .os-switch[aria-checked='true'] .os-track { background: var(--accent); border-color: var(--accent); }
+  .os-switch[aria-checked='true'] .os-knob { left: 24px; width: 18px; border-radius: 4px; background: var(--on-accent); }
+  .os-switch[aria-checked='true'] .os-knob i { opacity: 1; transform: none; }
+  .os-switch[data-busy] .os-track { animation: os-pulse 700ms ease-in-out infinite alternate; }
+  @keyframes os-pulse { to { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .os-track, .os-knob, .os-knob i { transition: none; animation: none !important; } }
+
+  /* The same page, shown inside a desktop window: the desktop has its own way around. */
+  :root[data-in-window] body > header, :root[data-in-window] body > a[href='#main'] { display: none; }
+</style>
+
+<script>
+  const load = () => import('../../scripts/os');
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-os-switch]');
+    if (!button || button.dataset.bound) return;
+    button.dataset.bound = '1';
+    button.addEventListener('pointerenter', load, { once: true });
+    button.addEventListener('click', () => load().then((os) => os.openDesktop(button)));
+  });
+</script>
