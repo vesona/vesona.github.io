@@ -36,6 +36,21 @@ const items = [
     </article>
   ))}
 
+  <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16 reveal">
+    <div class="lg:col-span-4">
+      <p class="label mb-2">Network builder</p>
+      <h3 class="font-serif text-3xl text-ink mb-4">Set up a small office yourself.</h3>
+      <p class="text-muted leading-relaxed">Drag a switch and a router onto the floor plan, cable them, give the office its addresses and test it. One job for now, with hints and “Show me how”.</p>
+    </div>
+    <div class="lg:col-span-8 min-w-0">
+      <div class="window-frame">
+        <div class="window-frame-bar"><span class="truncate">Veyra Labs — Network builder</span></div>
+        <img class="w-full h-auto block" src="/media/new-builder.webp" width="1260" height="700" loading="lazy" decoding="async"
+          alt="The network builder: an office floor plan with a switch in the cupboard, one computer cabled to it, and the job's three steps beside it." />
+      </div>
+    </div>
+  </article>
+
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
       <li class="border-t-2 border-accent pt-4 reveal">
