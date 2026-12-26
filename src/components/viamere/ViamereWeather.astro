@@ -1,4 +1,6 @@
 ---
+import ViamereClip from './ViamereClip.astro';
+
 // The ten disasters of 0.1.0. What they stand for and what helps is taken from Viamere's src/disasters. Without
 // JavaScript they are a plain gallery with the answers. With it, one is shown at a time and asks before it tells.
 const disasters = [
@@ -53,6 +55,12 @@ const options = (i: number) => {
         </div>
       </article>
     ))}
+  </div>
+
+  <!-- Below the questions, so that the page opens with learning and the clips give no answer away beforehand. -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mt-10">
+    <ViamereClip name="viamere-star" title="Falling star" text="A whole region is lost." label="Recording of Viamere: a bright star falls onto the island city, and a fireball larger than the city grows over the sea." />
+    <ViamereClip name="viamere-hole" title="Singularity" text="An AI agent with too many rights deletes everything." label="Recording of Viamere, sped up: a black hole opens over the island city and grows until its glowing disk covers the sky." />
   </div>
 </section>
 
