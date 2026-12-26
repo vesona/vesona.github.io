@@ -119,3 +119,10 @@
 @media (pointer: coarse) and (max-width: 1023px) {
   .os-title span { max-width: calc(100% - 110px); }
 }
+
+/* The bar: the name and clock on the left, the controls on the right. */
+.os-bar time { position: static; transform: none; margin-right: auto; padding-left: 16px; }
+.os-bar .os-music { margin-right: 16px; font-family: var(--font-sans); }
+.os-bar .os-music button { min-height: 28px; font-weight: 400; }
+.os-bar .os-music input { width: 80px; min-width: 0; flex: none; }
+.os-bar .os-sounds { margin-left: 0; }

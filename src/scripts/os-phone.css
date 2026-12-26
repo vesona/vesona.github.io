@@ -30,6 +30,7 @@
 .vy-widget { flex: none; display: flex; flex-direction: column; margin: 0 6px; padding: 14px 18px; border-radius: 24px; background: #ffffff2e; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); text-align: left; text-shadow: 0 1px 3px #0008; cursor: pointer; }
 .vy-widget b { font-size: 1.4rem; }
 .vy-widget span { font-size: 0.85rem; }
+.vy-home .os-music { flex: none; margin: 0 6px; padding: 8px 14px; border-radius: 22px; background: #ffffff2e; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); text-shadow: 0 1px 3px #0008; }
 .vy-home ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .vy-grid { gap: 20px 4px; }
 .vy-dock { flex: none; margin-top: auto !important; padding: 12px 6px !important; border-radius: 30px; background: #ffffff33; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
@@ -85,9 +86,6 @@
 
 .vy-app[data-kind='term'] .vy-content { display: flex; flex-direction: column; }
 .vy-app .os-term { position: relative; flex: 1; min-height: 0; font-size: 0.95rem; user-select: text; -webkit-user-select: text; }
-.vy-keys { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; background: #1c1f1b; }
-.vy-keys button { min-height: 40px; padding: 0 12px; border-radius: 8px; background: #2e332c; font: 0.85rem var(--font-mono); cursor: pointer; }
-
 /* The home bar, and the recent apps beside it. */
 .vy-nav { position: relative; z-index: 3; flex: none; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: 0 12px env(safe-area-inset-bottom); }
 .vy-nav [data-home] { grid-column: 2; justify-self: center; display: grid; place-items: center; width: min(220px, 100%); height: 36px; touch-action: none; cursor: pointer; }
@@ -124,7 +122,7 @@
 @media (min-width: 600px) and (min-height: 600px) {
   .vy-status { padding-inline: 32px; font-size: 0.95rem; }
   .vy-home { padding: 56px 32px 10px; }
-  .vy-home ul, .vy-widget { width: 100%; max-width: 44rem; margin-inline: auto; }
+  .vy-home ul, .vy-widget, .vy-home .os-music { width: 100%; max-width: 44rem; margin-inline: auto; }
   .vy-grid { row-gap: 40px; }
   .vy-dock { max-width: 30rem !important; }
   .vy-icon { font-size: 0.9rem; gap: 9px; }
@@ -136,7 +134,7 @@
 /* A phone on its side has little height to spare. */
 @media (max-height: 500px) {
   .vy-home { flex-direction: row; align-items: center; padding-block: 2px; }
-  .vy-widget { display: none; }
+  .vy-widget, .vy-home .os-music { display: none; }
   .vy-grid { flex: 1; gap: 8px 4px; }
   .vy-dock { grid-template-columns: repeat(2, 1fr) !important; margin-top: 0 !important; width: 148px; gap: 8px; padding: 8px 4px !important; }
   .vy-icon { gap: 2px; font-size: 0.68rem; }
@@ -166,4 +164,4 @@
 
 @media (prefers-reduced-motion: reduce) { .vy-icon i { transition: none; } .vy-lock [data-unlock] i { animation: none; } }
 @media (prefers-contrast: more) { .vy-phone { --vy-line: var(--vy-ink); --vy-dim: var(--vy-ink); } .vy-dock { background: #000a; } }
-@media (forced-colors: active) { .vy-wall { display: none; } .vy-icon i, .vy-action, .vy-card, .vy-keys button, .vy-thumb [data-resume] { border: 1px solid ButtonText; } .vy-nav i { background: ButtonText; } }
+@media (forced-colors: active) { .vy-wall { display: none; } .vy-icon i, .vy-action, .vy-card, .os-keys button, .vy-thumb [data-resume] { border: 1px solid ButtonText; } .vy-nav i { background: ButtonText; } }

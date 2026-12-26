@@ -1,8 +1,10 @@
 // The site as a phone, for narrow screens: a lock screen, a home screen of apps with a dock, a home gesture and the
 // recent apps. The phone's back gesture steps out of a page, then the app, then the phone.
+import { navigate } from 'astro:transitions/client';
 import './os-phone.css';
 import { terminal } from './os-apps';
 import { contact, project, projects } from './os-phone-apps';
+import { hear, music, musicControls } from './os-music';
 import { here, root, setTheme, still, switching, trim } from './os-shared';
 
 type App = { name: string; id: string; colour: string; art: string; dock?: boolean };
@@ -83,6 +85,7 @@ export async function openPhone(button: HTMLElement) {
       <button type="button" data-out>Back to the normal site</button>
     </div>`;
   const $ = <T extends Element = HTMLElement>(q: string) => phone.querySelector<T & HTMLElement>(q)!;
+  $('.vy-grid').after(musicControls());
   const screen = $('.vy-screen'), home = $('.vy-home'), lock = $('.vy-lock'), nav = $('.vy-nav');
   const cards = $('.vy-recents'), recentsButton = $('[data-recents]');
   const say = (text: string) => ($('[data-said]').textContent = text);
@@ -118,6 +121,7 @@ export async function openPhone(button: HTMLElement) {
     frame.addEventListener('load', () => {
       const inside = frame.contentDocument;
       if (!inside) return;
+      hear(inside);
       const named = () => (frame.title = inside.title);
       inside.addEventListener('astro:page-load', named);
       inside.addEventListener('click', (e) => follow(o, e), true);
@@ -145,20 +149,6 @@ export async function openPhone(button: HTMLElement) {
     else if (app.id === 'projects' || app.id === '/projects') projects(content, Object.fromEntries(apps.map((a) => [a.name, a.id])));
     else if (app.id === 'term') {
       terminal(content, { open: (next) => swap(next), close: () => goHome(), exit: () => leave(), theme: (theme) => setTheme(theme, recent.map((r) => frameOf(r) ?? undefined)) });
-      // Commands that are a tap instead of typing.
-      const keys = document.createElement('div');
-      keys.className = 'vy-keys';
-      keys.setAttribute('role', 'group');
-      keys.setAttribute('aria-label', 'Run a command');
-      for (const command of ['help', 'ls', 'cat bio.txt', 'open veyra-labs']) {
-        const key = Object.assign(document.createElement('button'), { type: 'button', textContent: command });
-        key.addEventListener('click', () => {
-          content.querySelector('input')!.value = command;
-          content.querySelector('form')!.requestSubmit();
-        });
-        keys.append(key);
-      }
-      content.append(keys);
     } else project(content, app.name, app.id);
     return o;
   }
@@ -290,7 +280,13 @@ export async function openPhone(button: HTMLElement) {
     history.replaceState(saved, '');
     // Leaving from an open app goes to the page it shows. Otherwise, back to where the phone was opened.
     const to = (open && (pathIn(open) ?? (open.app.id.startsWith('/') ? open.app.id : open.app.id === 'bio' ? '/about' : undefined))) || here();
-    if (to !== here()) return location.assign(to);
+    if (to !== here()) {
+      // With music on, the page changes without a reload, so it does not stop.
+      if (!music.on) return location.assign(to);
+      teardown();
+      delete root.dataset.osPhone;
+      return navigate(to);
+    }
     switches().forEach((s) => s.setAttribute('aria-checked', 'false'));
     aim(tile(here()) ?? $('.vy-grid i').parentElement!);
     await switching('out', teardown);

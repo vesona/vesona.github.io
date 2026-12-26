@@ -255,7 +255,28 @@ function openPanel(open: boolean) {
   find('[data-volume-button]')!.setAttribute('aria-expanded', String(open));
 }
 
+// For the desktop and phone views, which have their own controls for this one soundtrack.
+export const music = {
+  get on() { return on; },
+  get volume() { return volume; },
+  toggle() {
+    if (on) return turnOff();
+    // Choosing the music over a playing video pauses the video.
+    videos().forEach((video) => audible(video) && video.pause());
+    turnOn();
+  },
+  next() { if (on) start((index + 1) % TRACKS.length, 1); },
+  setVolume(value: number) {
+    volume = value;
+    if (on) ramp(master, level(), 0.05);
+    try {
+      localStorage.setItem(VOLUME_KEY, String(volume));
+    } catch {}
+  },
+};
+
 function show() {
+  document.dispatchEvent(new Event('vylera-music'));
   const toggle = find<HTMLButtonElement>('[data-sound-toggle]');
   if (!toggle) return;
   toggle.hidden = false;
@@ -268,14 +289,38 @@ function show() {
   animate();
 }
 
+// This page, and the pages open in the desktop's windows and the phone's apps.
+const videos = () => [document, ...[...document.querySelectorAll('iframe')].map((f) => f.contentDocument)]
+  .flatMap((d) => [...(d?.querySelectorAll('video') ?? [])]);
+
 const audible = (video: HTMLVideoElement) => !video.paused && !video.ended && !video.muted && video.volume > 0;
 
 // The music returns once no video is making sound. The short wait rides out a video that pauses only to jump elsewhere.
 function comeBack() {
   window.clearTimeout(resumeTimer);
   resumeTimer = window.setTimeout(() => {
-    if (held && ![...document.querySelectorAll('video')].some(audible)) turnOn(2);
+    if (held && !videos().some(audible)) turnOn(2);
   }, 400);
+}
+
+/** Watches a document's videos, so that only one of them and the music ever sounds. */
+export function hear(doc: Document) {
+  // A video in a framed page is not an instance of this window's HTMLVideoElement, so it is told by its name.
+  const video = (event: Event) => ((event.target as Element).tagName === 'VIDEO' ? (event.target as HTMLVideoElement) : undefined);
+  const videoHeard = (event: Event) => {
+    const heard = video(event);
+    if (!heard || !audible(heard) || !on) return;
+    turnOff();
+    held = true;
+  };
+  const videoStopped = (event: Event) => {
+    if (video(event) && !video(event)!.muted) comeBack();
+  };
+  // Media events do not bubble, so listen on the way down.
+  doc.addEventListener('play', videoHeard, true);
+  doc.addEventListener('volumechange', videoHeard, true);
+  doc.addEventListener('pause', videoStopped, true);
+  doc.addEventListener('ended', videoStopped, true);
 }
 
 if ('AudioContext' in window) {
@@ -283,39 +328,15 @@ if ('AudioContext' in window) {
     const target = event.target as Element;
     if (target.closest('[data-volume-button]')) openPanel(find('[data-sound-panel]')!.hidden);
     else if (!target.closest('[data-sound-panel]')) openPanel(false);
-    if (target.closest('[data-sound-toggle]')) {
-      if (on) turnOff();
-      else {
-        // Choosing the music over a playing video pauses the video.
-        document.querySelectorAll('video').forEach((video) => audible(video) && video.pause());
-        turnOn();
-      }
-    }
-    else if (target.closest('[data-sound-next]') && on) start((index + 1) % TRACKS.length, 1);
+    if (target.closest('[data-sound-toggle]')) music.toggle();
+    else if (target.closest('[data-sound-next]')) music.next();
   });
-  // Only one of them ever sounds. A video with sound takes over, however it was started. Media events do not bubble,
-  // so listen on the way down.
-  const videoHeard = (event: Event) => {
-    const video = event.target;
-    if (!(video instanceof HTMLVideoElement) || !audible(video) || !on) return;
-    turnOff();
-    held = true;
-  };
-  const videoStopped = (event: Event) => {
-    if (event.target instanceof HTMLVideoElement && !event.target.muted) comeBack();
-  };
-  document.addEventListener('play', videoHeard, true);
-  document.addEventListener('volumechange', videoHeard, true);
-  document.addEventListener('pause', videoStopped, true);
-  document.addEventListener('ended', videoStopped, true);
+  // Only one of them ever sounds. A video with sound takes over, however it was started.
+  hear(document);
   document.addEventListener('input', (event) => {
     const slider = event.target;
     if (!(slider instanceof HTMLInputElement) || !slider.matches('[data-volume]')) return;
-    volume = Number(slider.value);
-    if (on) ramp(master, level(), 0.05);
-    try {
-      localStorage.setItem(VOLUME_KEY, String(volume));
-    } catch {}
+    music.setVolume(Number(slider.value));
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || find('[data-sound-panel]')?.hidden !== false) return;

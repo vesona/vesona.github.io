@@ -125,4 +125,20 @@ export function terminal(body: HTMLElement, desk: Desk) {
     }
   });
   screen.addEventListener('click', () => getSelection()?.isCollapsed && input.focus({ preventScroll: true }));
+
+  // The same commands as buttons, for touch and for a controller.
+  const keys = make('div', '', 'os-keys');
+  keys.setAttribute('role', 'group');
+  keys.setAttribute('aria-label', 'Run a command');
+  keys.append(make('p', 'Typing needs a keyboard.'));
+  for (const command of ['help', 'ls', 'cat bio.txt', 'open veyra-labs']) {
+    const key = make('button', command);
+    key.type = 'button';
+    key.addEventListener('click', () => {
+      input.value = command;
+      form.requestSubmit();
+    });
+    keys.append(key);
+  }
+  body.append(keys);
 }

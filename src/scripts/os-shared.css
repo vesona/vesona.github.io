@@ -21,3 +21,19 @@
 
 :root[data-os-going] * { view-transition-name: none !important; }
 :root[data-os-going]::view-transition-old(root), :root[data-os-going]::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+
+/* The music's controls in either view. */
+.os-music { display: flex; align-items: center; gap: 8px; }
+.os-music button { min-height: 32px; padding: 0 10px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 6px; font: 600 0.82rem var(--font-sans); cursor: pointer; white-space: nowrap; }
+.os-music [hidden] { display: none; }
+.os-music input { flex: 1; min-width: 60px; accent-color: currentColor; }
+
+/* Commands that are a press instead of typing: always on the phone, on the desktop only while a controller is in use. */
+.os-keys { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px; background: #1c1f1b; color: #e8e6dd; }
+.os-keys button { min-height: 40px; padding: 0 12px; border-radius: 8px; background: #2e332c; font: 0.85rem var(--font-mono); cursor: pointer; }
+.os-keys p { display: none; margin: 0; width: 100%; text-align: center; font: 0.8rem var(--font-sans); }
+.os .os-body:has(> .os-term) { display: flex; flex-direction: column; }
+.os .os-term { position: relative; flex: 1; min-height: 0; }
+.os .os-keys { display: none; }
+:root[data-pad] .os .os-keys { display: flex; }
+:root[data-pad] .os-keys p { display: block; }

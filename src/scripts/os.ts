@@ -1,6 +1,8 @@
 // The site as a desktop. The page shrinks into a window while the desktop builds up around it, and grows back on
 // the way out. A window holds the real page in a frame, so there is nothing to write twice.
+import { navigate } from 'astro:transitions/client';
 import './os.css';
+import { hear, music, musicControls } from './os-music';
 import { bio, terminal } from './os-apps';
 import { here, root, still, switching, trim, setTheme } from './os-shared';
 
@@ -82,7 +84,7 @@ export async function openDesktop(button: HTMLButtonElement) {
   if (sounds) desk.querySelector('.os-bar time')!.insertAdjacentHTML('afterend', '<button type="button" data-sounds class="os-sounds"></button>');
   const mute = desk.querySelector<HTMLButtonElement>('[data-sounds]');
   const muteName = () => {
-    mute!.textContent = sounds!.muted ? 'Sounds off' : 'Sounds on';
+    mute!.textContent = sounds!.muted ? 'Effects off' : 'Effects on';
     mute!.title = sounds!.muted ? 'Turn the sound effects on' : 'Turn the sound effects off';
   };
   mute?.addEventListener('click', () => {
@@ -92,6 +94,8 @@ export async function openDesktop(button: HTMLButtonElement) {
     sounds!.play('open');
   });
   if (mute) muteName();
+  // The music plays at one press, in the bar, apart from the sound effects.
+  desk.querySelector('.os-bar time')!.after(musicControls());
   desk.addEventListener('pointerdown', () => fx?.wake(), true);
   desk.addEventListener('keydown', (e) => {
     fx?.wake();
@@ -197,6 +201,7 @@ export async function openDesktop(button: HTMLButtonElement) {
       frame.addEventListener('load', () => {
         const inside = frame.contentDocument;
         if (!inside) return;
+        hear(inside);
         const named = () => { name(inside.title); marks(); };
         inside.documentElement.style.scrollBehavior = 'auto';
         inside.addEventListener('astro:page-load', named);
@@ -385,7 +390,9 @@ export async function openDesktop(button: HTMLButtonElement) {
           { duration: 450, easing: 'cubic-bezier(0.65, 0, 0.25, 1)', fill: 'forwards' },
         ).finished;
       }
-      location.assign(path);
+      // With music on, the page changes without a reload, so it does not stop. The desktop goes with the old page.
+      if (music.on) navigate(path);
+      else location.assign(path);
       return;
     }
     if (last) {
