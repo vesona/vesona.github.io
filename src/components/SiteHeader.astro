@@ -53,12 +53,12 @@ const navItems = [
 
     <div class="flex items-center gap-2 shrink-0">
       <OsSwitch />
-      <button type="button" data-menu-open aria-label="Search pages and demos (Ctrl+K)" title="Ctrl+K"
+      <button type="button" data-menu-open aria-label="Ctrl K, search pages and demos" title="Ctrl+K"
         class="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true">
           <circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" />
         </svg>
-        <span class="hidden xl:inline font-mono text-xs">Ctrl K</span>
+        <span class="hidden xl:inline font-mono text-xs" aria-hidden="true">Ctrl K</span>
       </button>
       <SoundToggle />
       <button

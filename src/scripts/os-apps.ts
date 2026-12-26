@@ -29,6 +29,9 @@ async function about() {
 export function bio(body: HTMLElement, fullPage: () => void) {
   const page = make('article', '', 'os-doc');
   page.dataset.lenisPrevent = '';
+  // A scrolling box has to be reachable to be scrolled from the keyboard.
+  page.tabIndex = 0;
+  page.setAttribute('aria-label', 'About Brian');
   page.append(make('p', 'Loading…'));
   body.append(page);
   about().then((me) => {
@@ -61,7 +64,8 @@ export function terminal(body: HTMLElement, desk: Desk) {
   const screen = make('div', '', 'os-term');
   screen.dataset.lenisPrevent = '';
   const lines = make('div');
-  lines.setAttribute('aria-live', 'polite');
+  lines.setAttribute('role', 'log');
+  lines.setAttribute('aria-label', 'Terminal output');
   const form = make('form');
   const input = make('input');
   Object.assign(input, { autocomplete: 'off', spellcheck: false });

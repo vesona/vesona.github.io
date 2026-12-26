@@ -14,6 +14,9 @@ const apps: [string, string, string, string][] = [
   ['Terminal', 'term', '#232a36', '<path d="M5 8l4 4-4 4M12 17h7"/>'],
 ];
 
+// Moving and resizing without dragging: the step, and what its button says.
+const moves = [['left', '← Left'], ['right', 'Right →'], ['up', '↑ Up'], ['down', 'Down ↓'], ['bigger', 'Bigger'], ['smaller', 'Smaller'], ['done', 'Done']];
+
 type Win = { app: string; el: HTMLElement; body: HTMLElement; frame?: HTMLIFrameElement; exact?: boolean };
 
 const root = document.documentElement;
@@ -71,15 +74,19 @@ export async function openDesktop(button: HTMLButtonElement) {
   desk.dataset.loading = '';
   desk.setAttribute('role', 'dialog');
   desk.setAttribute('aria-label', 'The site as a desktop');
+  desk.setAttribute('aria-modal', 'true');
+  desk.setAttribute('aria-describedby', 'os-about');
   desk.innerHTML = `
     <svg class="os-wall" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 520C260 450 470 590 800 540S1350 420 1600 500V900H0z"/>
       <path d="M0 640C300 580 560 700 900 650S1380 570 1600 640V900H0z"/>
       <path d="M0 760C360 700 640 820 1000 770S1420 720 1600 760V900H0z"/>
     </svg>
+    <p id="os-about" class="os-unseen">The pages of this site open in windows. Open them from the Apps bar. Escape, or the Desktop view switch, goes back to the normal site.</p>
+    <p class="os-unseen" role="status" data-said></p>
     <div class="os-bar">
       <b>vylera</b><time></time>
-      <button type="button" role="switch" aria-checked="true" data-out class="os-switch"><span class="os-track" aria-hidden="true"><span class="os-knob"></span></span><span>Desktop</span></button>
+      <button type="button" role="switch" aria-checked="true" data-out class="os-switch"><span class="os-track" aria-hidden="true"><span class="os-knob"></span></span><span>Desktop view</span></button>
     </div>
     <nav class="os-dock" aria-label="Apps">${apps.map(([name, app, color, draw], i) =>
       `<button type="button" data-app="${app}" style="--c:${color};--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg><span>${name}</span></button>`).join('')}</nav>`;
@@ -98,24 +105,32 @@ export async function openDesktop(button: HTMLButtonElement) {
       return w.app;
     }
   };
-  const marks = () => dock.querySelectorAll<HTMLElement>('[data-app]').forEach((b) =>
-    b.toggleAttribute('data-on', wins.some((w) => pathOf(w) === b.dataset.app)));
+  const say = (text: string) => (desk.querySelector('[data-said]')!.textContent = text);
+  const marks = () => dock.querySelectorAll<HTMLElement>('[data-app]').forEach((b) => {
+    const w = wins.find((w) => pathOf(w) === b.dataset.app);
+    b.toggleAttribute('data-on', !!w);
+    b.setAttribute('aria-label', `${b.querySelector('span')!.textContent}${w ? (w.el.hidden ? ', minimised' : ', open') : ''}`);
+  });
   const front = (from: Win[] = wins) => from.filter((w) => !w.el.hidden).sort((a, b) => +b.el.style.zIndex - +a.el.style.zIndex)[0];
 
   function raise(w: Win) {
+    const restored = w.el.hidden;
     w.el.hidden = false;
     if (+w.el.style.zIndex !== top) w.el.style.zIndex = `${++top}`;
     wins.forEach((other) => other.el.toggleAttribute('data-front', other === w));
+    if (restored) marks();
   }
 
   function close(w: Win) {
+    say(`${w.el.getAttribute('aria-label')} closed.`);
     sizes.unobserve(w.body);
     wins.splice(wins.indexOf(w), 1);
     w.el.dataset.gone = '';
     setTimeout(() => w.el.remove(), still.matches ? 0 : 180);
     const next = front();
     if (next) raise(next);
-    else dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`)?.focus();
+    // Focus goes to the window now in front, or back to the app's button.
+    (next?.el ?? dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`))?.focus({ preventScroll: true });
     marks();
   }
 
@@ -130,15 +145,23 @@ export async function openDesktop(button: HTMLButtonElement) {
     el.className = 'os-window';
     el.tabIndex = -1;
     el.innerHTML = `
-      <header class="os-title" tabindex="0" aria-label="Window title. Arrow keys move the window.">
+      <header class="os-title">
         <span></span>
-        <div><button type="button" data-do="hide" aria-label="Minimise">–</button><button type="button" data-do="max" aria-label="Maximise">□</button><button type="button" data-do="close" aria-label="Close">×</button></div>
+        <div><button type="button" data-do="move" aria-expanded="false" title="Move or resize">✥</button><button type="button" data-do="hide" title="Minimise">–</button><button type="button" data-do="max" aria-pressed="false" title="Maximise">□</button><button type="button" data-do="close" title="Close">×</button></div>
       </header>
+      <div class="os-move" role="group" hidden>${moves.map(([step, text]) => `<button type="button" data-move="${step}">${text}</button>`).join('')}</div>
       <div class="os-body"></div>
       <i class="os-grip" aria-hidden="true"></i>`;
     const w: Win = { app, el, body: el.querySelector('.os-body')!, exact: first };
     const title = el.querySelector('header span')!;
-    const name = (text: string) => { title.textContent = text; el.setAttribute('aria-label', text); };
+    const name = (text: string) => {
+      title.textContent = text;
+      el.setAttribute('aria-label', text);
+      // Each control says which window it works on.
+      el.querySelectorAll<HTMLElement>('[data-do]').forEach((b) => b.setAttribute('aria-label', `${b.title}: ${text}`));
+      el.querySelector('.os-move')!.setAttribute('aria-label', `Move or resize ${text}. Arrow keys move, Shift and arrow keys resize.`);
+      if (w.frame) w.frame.title = text;
+    };
 
     const [width, height] = app === 'term' ? [620, 380] : app === 'bio' ? [660, 640] : [880, 620];
     const margin = Math.max(40, innerWidth * 0.09);
@@ -174,6 +197,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     sizes.observe(w.body);
     raise(w);
     marks();
+    say(`${apps.find((a) => a[1] === app)?.[0] ?? 'Page'} window opened.`);
     return w;
   }
 
@@ -182,7 +206,22 @@ export async function openDesktop(button: HTMLButtonElement) {
     [document, ...wins.map((w) => w.frame?.contentDocument)].forEach((d) => d?.documentElement.setAttribute('data-theme', theme));
   }
 
-  const maximise = (w: Win) => { w.exact = false; w.el.toggleAttribute('data-max'); };
+  const maximise = (w: Win) => {
+    w.exact = false;
+    const on = w.el.toggleAttribute('data-max');
+    w.el.querySelector('[data-do="max"]')!.setAttribute('aria-pressed', String(on));
+    say(on ? 'Window maximised.' : 'Window back to its size.');
+  };
+
+  /** One step of moving or resizing, for the keyboard and for anyone who would rather not drag. */
+  function nudge(w: Win, how: string) {
+    if (w.el.hasAttribute('data-max')) maximise(w);
+    const size = how === 'bigger' || how === 'smaller';
+    const [dx, dy] = { left: [-48, 0], right: [48, 0], up: [0, -48], down: [0, 48], bigger: [64, 48], smaller: [-64, -48] }[how]!;
+    shift(w, dx, dy, size, w.el.getBoundingClientRect());
+    const to = w.el.getBoundingClientRect();
+    say(size ? `Window ${Math.round(to.width)} by ${Math.round(to.height)}.` : `Window ${Math.round(to.left)} from the left, ${Math.round(to.top)} from the top.`);
+  }
 
   /** Moves a window, or changes its size, keeping its title bar within reach. */
   function shift(w: Win, dx: number, dy: number, size: boolean, from: DOMRect) {
@@ -219,12 +258,25 @@ export async function openDesktop(button: HTMLButtonElement) {
     addEventListener('pointerup', drop);
     addEventListener('pointercancel', drop);
   });
+  const movePanel = (w: Win, show: boolean) => {
+    const panel = w.el.querySelector<HTMLElement>('.os-move')!;
+    const toggle = w.el.querySelector<HTMLElement>('[data-do="move"]')!;
+    panel.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    (show ? panel.querySelector('button')! : toggle).focus();
+  };
   desk.addEventListener('keydown', (e) => {
     const w = windowAt(e.target);
-    const arrow = { ArrowLeft: [-32, 0], ArrowRight: [32, 0], ArrowUp: [0, -32], ArrowDown: [0, 32] }[e.key];
-    if (!w || !arrow || w.el.hasAttribute('data-max') || !(e.target as Element).classList.contains('os-title')) return;
-    e.preventDefault();
-    shift(w, arrow[0], arrow[1], e.shiftKey, w.el.getBoundingClientRect());
+    if (!w || !(e.target as Element).closest('.os-move, [data-do="move"]')) return;
+    const arrow = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+    if (arrow) {
+      e.preventDefault();
+      nudge(w, !e.shiftKey ? arrow : arrow === 'left' || arrow === 'up' ? 'smaller' : 'bigger');
+    } else if (e.key === 'Escape' && !w.el.querySelector<HTMLElement>('.os-move')!.hidden) {
+      // Escape closes this panel, not the desktop.
+      e.stopPropagation();
+      movePanel(w, false);
+    }
   });
   desk.addEventListener('dblclick', (e) => {
     const w = windowAt(e.target);
@@ -240,12 +292,17 @@ export async function openDesktop(button: HTMLButtonElement) {
       return;
     }
     const w = windowAt(target);
+    const step = target.closest<HTMLElement>('[data-move]')?.dataset.move;
+    if (w && step) return step === 'done' ? movePanel(w, false) : nudge(w, step);
     const action = target.closest<HTMLElement>('[data-do]')?.dataset.do;
     if (!w || !action) return;
     if (action === 'close') close(w);
     else if (action === 'max') maximise(w);
+    else if (action === 'move') movePanel(w, !!w.el.querySelector<HTMLElement>('.os-move')!.hidden);
     else {
       w.el.hidden = true;
+      marks();
+      say(`${w.el.getAttribute('aria-label')} minimised.`);
       dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`)?.focus();
     }
   });
@@ -275,6 +332,7 @@ export async function openDesktop(button: HTMLButtonElement) {
   const escape = (e: KeyboardEvent) => e.key === 'Escape' && back();
   const teardown = () => {
     removeEventListener('keydown', escape);
+    removeEventListener('resize', keep);
     document.removeEventListener('astro:before-swap', teardown);
     clearInterval(ticking);
     sizes.disconnect();
@@ -284,6 +342,9 @@ export async function openDesktop(button: HTMLButtonElement) {
     button.setAttribute('aria-checked', 'false');
     running = busy = false;
   };
+  // Zooming or resizing must not leave a title bar off the screen.
+  const keep = () => wins.forEach((w) => { if (!w.el.hasAttribute('data-max')) shift(w, 0, 0, false, w.el.getBoundingClientRect()); });
+  addEventListener('resize', keep);
   addEventListener('keydown', escape);
   // The browser's Back button can change the page underneath.
   document.addEventListener('astro:before-swap', teardown);
