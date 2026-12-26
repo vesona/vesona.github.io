@@ -1,0 +1,19 @@
+---
+// The three things somebody new wants to know first: what they learn, where to begin and what it takes to run.
+const answers = [
+  ['What you learn', 'To read what a computer is telling you, find the cause of a fault and prove your fix. Linux, Windows Server, Rocky Linux, networking and security. It is practice, not a certificate.'],
+  ['Where to start', 'In the app, open Learn and take the lesson under “Start here”. Then open Problems and take a ticket marked Foundation. Each ticket has hints you open one at a time.'],
+  ['If it is all new', 'Try the network builder. You cable and set up a small office, it explains words such as IP address as you go, and “Show me how” walks through one way, move by move.'],
+];
+---
+
+<section aria-label="New to this" class="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-20">
+  <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
+    {answers.map(([title, text]) => (
+      <li class="border-t-2 border-accent pt-4">
+        <h2 class="font-serif text-2xl text-ink mb-2">{title}</h2>
+        <p class="text-muted leading-relaxed m-0">{text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
