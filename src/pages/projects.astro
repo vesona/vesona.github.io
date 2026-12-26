@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE } from '../data/viamere';
 import labImg from '../assets/screenshots/story-investigate.png';
 
 const filters = [
@@ -12,9 +13,11 @@ const filters = [
 
 const projects = [
   { id: 'vyko-lang', credit: 'Hand-crafted', name: 'Vyko Lang', href: '/vyko-lang', status: 'Experimental · parser only', tags: 'automation security', big: true,
-    line: 'A language for IT and security work that reads like a description of what you want.' },
+    line: 'A language for IT and security work that reads like a description of what you want. Vyko SDK stands beside it.' },
   { id: 'veyra-labs', credit: 'Built with AI agents', name: 'Veyra Labs', href: '/veyra-labs', status: 'Early build', tags: 'learning security', big: true,
-    line: 'Hands-on IT and security training that runs on your own computer.' },
+    line: 'Hands-on IT and security training that runs on your own computer. Veyra is the engine behind it.' },
+  { id: 'viamere', credit: 'Built with AI agents', name: 'Viamere', href: PAGE, status: 'Early build · runs in the browser', tags: 'learning security', big: true, wide: true,
+    line: 'An interactive simulation of a cloud network, drawn as islands in the sea. Switch something off or start a storm, and see what still works and why.' },
   { id: 'veyra', credit: 'Built with AI agents', name: 'Veyra', href: '/veyra', status: 'Early development · command line', tags: 'security learning',
     line: 'Simulates a small company and writes the logs an attack would leave behind.' },
   { id: 'vyko-sdk', credit: 'Mostly hand-crafted', name: 'Vyko SDK', href: '/vyko-sdk', status: 'In development', tags: 'security automation',
@@ -26,15 +29,15 @@ const projects = [
     line: "Shows AI agents what's in a C# or TypeScript codebase without reading every file." },
 ];
 
-// The two flagships stay in view. The rest sit in one section that opens.
+// The two flagships and Viamere stay in view. The rest sit in one section that opens.
 const groups = [true, false].map((big) => projects.filter((p) => !!p.big === big));
 const moreNames = groups[1].map((p) => p.name).join(' · ');
 ---
 
-<BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Veyra, Vyko SDK, SentinelFIM and outline.">
+<BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Viamere, Veyra, Vyko SDK, SentinelFIM and outline.">
   <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
     <p class="label text-accent mb-5">Projects</p>
-    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-8">Six tools, one direction.</h1>
+    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-8">Seven projects, one direction.</h1>
 
     <div class="flex flex-wrap items-center gap-2 mb-8" data-filters hidden role="group" aria-label="Show projects about">
       {filters.map((f) => (
@@ -59,9 +62,10 @@ const moreNames = groups[1].map((p) => p.name).join(' · ');
       )}
     <ul class:list={['grid grid-cols-1 gap-6 list-none p-0 m-0', i ? 'sm:grid-cols-2 lg:grid-cols-4 pt-1' : 'md:grid-cols-2']}>
       {group.map((p) => (
-        <li class="pj flex flex-col border border-line rounded-[3px] bg-surface overflow-hidden" data-tags={p.tags}>
-          <a href={p.href} class="block bg-[#121411] aspect-[16/10] overflow-hidden" tabindex="-1" aria-hidden="true">
+        <li class:list={['pj flex flex-col border border-line rounded-[3px] bg-surface overflow-hidden', p.wide && 'md:col-span-2 md:flex-row']} data-tags={p.tags}>
+          <a href={p.href} class:list={['block bg-[#121411] overflow-hidden', p.wide ? 'aspect-video md:w-7/12 shrink-0' : 'aspect-[16/10]']} tabindex="-1" aria-hidden="true">
             {p.id === 'veyra-labs' && <Image src={labImg} alt="" widths={[600, 1100]} sizes="(min-width: 768px) 540px, 92vw" class="pj-art w-full h-full object-cover object-right-top" />}
+            {p.id === 'viamere' && <img src="/media/viamere-promo.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" class="pj-art w-full h-full object-cover" />}
             {p.id === 'sentinelfim' && <img src="/media/sentinelfim/monitor.webp" alt="" loading="lazy" class="pj-art w-full h-full object-cover object-left-top" />}
             {p.id === 'vyko-lang' && (
               <pre class="pj-art m-0 h-full p-5 sm:p-7 font-mono text-[0.72rem] sm:text-sm leading-relaxed text-[#e8e6dd]"><span class="text-[#86c2a2]">concurrent</span> {'{'}
@@ -97,7 +101,7 @@ const moreNames = groups[1].map((p) => p.name).join(' · ');
               </div>
             )}
           </a>
-          <div class="p-5 flex flex-col gap-2 grow">
+          <div class:list={['p-5 flex flex-col gap-2 grow', p.wide && 'md:justify-center md:p-8']}>
             <p class="font-mono text-xs text-muted m-0 flex flex-wrap items-center justify-between gap-2">{p.status}<span class="credit">{p.credit}</span></p>
             <h2 class:list={['font-serif text-ink m-0', p.big ? 'text-3xl' : 'text-2xl']}>
               <a href={p.href} class="text-ink hover:text-accent no-underline">{p.name} <span aria-hidden="true" class="text-accent">→</span></a>

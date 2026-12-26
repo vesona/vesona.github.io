@@ -10,9 +10,10 @@ const { currentPath } = Astro.props;
 const navItems = [
   { href: '/veyra-labs', label: 'Veyra Labs', match: currentPath.startsWith('/veyra-labs') },
   { href: '/vyko-lang', label: 'Vyko Lang', match: currentPath.startsWith('/vyko-lang') },
+  { href: '/projects/viamere', label: 'Viamere', match: currentPath.startsWith('/projects/viamere') },
   { href: '/veyra', label: 'Veyra', match: currentPath === '/veyra' || currentPath === '/veyra/' },
   { href: '/vyko-sdk', label: 'Vyko SDK', match: currentPath.startsWith('/vyko-sdk') },
-  { href: '/projects', label: 'Projects', match: currentPath.startsWith('/projects') || currentPath.startsWith('/sentinelfim') || currentPath.startsWith('/outline') },
+  { href: '/projects', label: 'Projects', match: (currentPath.startsWith('/projects') && !currentPath.startsWith('/projects/viamere')) || currentPath.startsWith('/sentinelfim') || currentPath.startsWith('/outline') },
   { href: '/about', label: 'About', match: currentPath.startsWith('/about') },
 ];
 ---
@@ -42,7 +43,7 @@ const navItems = [
       ))}
       <a
         href="https://github.com/vylera"
-        class="text-sm text-muted hover:text-ink transition-colors no-underline whitespace-nowrap"
+        class="hidden lg:inline text-sm text-muted hover:text-ink transition-colors no-underline whitespace-nowrap"
         target="_blank"
         rel="noopener noreferrer"
       >
