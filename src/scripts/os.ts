@@ -76,6 +76,28 @@ export async function openDesktop(button: HTMLButtonElement) {
     </div>
     <nav class="os-dock" aria-label="Apps">${apps.map(([name, app, color, draw], i) =>
       `<button type="button" data-app="${app}" style="--c:${color};--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg><span>${name}</span></button>`).join('')}</nav>`;
+  // Sound effects are for computers with a mouse or trackpad, not phones or tablets, and are fetched only now.
+  const sounds = matchMedia('(hover: hover) and (pointer: fine)').matches ? await import('./os-sound').catch(() => undefined) : undefined;
+  let fx: typeof sounds; // set once the desktop is up, so filling the first window makes no noise
+  if (sounds) desk.querySelector('.os-bar time')!.insertAdjacentHTML('afterend', '<button type="button" data-sounds class="os-sounds"></button>');
+  const mute = desk.querySelector<HTMLButtonElement>('[data-sounds]');
+  const muteName = () => {
+    mute!.textContent = sounds!.muted ? 'Sounds off' : 'Sounds on';
+    mute!.title = sounds!.muted ? 'Turn the sound effects on' : 'Turn the sound effects off';
+  };
+  mute?.addEventListener('click', () => {
+    sounds!.setMuted(!sounds!.muted);
+    muteName();
+    sounds!.wake();
+    sounds!.play('open');
+  });
+  if (mute) muteName();
+  desk.addEventListener('pointerdown', () => fx?.wake(), true);
+  desk.addEventListener('keydown', (e) => {
+    fx?.wake();
+    const typing = (e.target as Element).matches('.os-term input') && !e.ctrlKey && !e.metaKey && !e.repeat;
+    if (typing && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter')) fx?.play('key');
+  }, true);
   const dock = desk.querySelector<HTMLElement>('.os-dock')!;
   const out = desk.querySelector<HTMLButtonElement>('[data-out]')!;
 
@@ -104,11 +126,15 @@ export async function openDesktop(button: HTMLButtonElement) {
     w.el.hidden = false;
     if (+w.el.style.zIndex !== top) w.el.style.zIndex = `${++top}`;
     wins.forEach((other) => other.el.toggleAttribute('data-front', other === w));
-    if (restored) marks();
+    if (restored) {
+      marks();
+      fx?.play('open');
+    }
   }
 
   function close(w: Win) {
     say(`${w.el.getAttribute('aria-label')} closed.`);
+    fx?.play('close');
     sizes.unobserve(w.body);
     wins.splice(wins.indexOf(w), 1);
     w.el.dataset.gone = '';
@@ -161,6 +187,7 @@ export async function openDesktop(button: HTMLButtonElement) {
 
     wins.push(w);
     desk.insertBefore(el, dock);
+    fx?.play('open');
     if (app === 'bio') { name('About Brian'); bio(w.body, () => open('/about')); }
     else if (app === 'term') { name('Terminal'); terminal(w.body, { open, close: () => close(w), exit: () => back(), theme: (theme) => setTheme(theme, wins.map((w) => w.frame)) }); }
     else {
@@ -192,6 +219,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     const on = w.el.toggleAttribute('data-max');
     w.el.querySelector('[data-do="max"]')!.setAttribute('aria-pressed', String(on));
     say(on ? 'Window maximised.' : 'Window back to its size.');
+    fx?.play(on ? 'open' : 'close');
   };
 
   /** One step of moving or resizing, for the keyboard and for anyone who would rather not drag. */
@@ -284,6 +312,7 @@ export async function openDesktop(button: HTMLButtonElement) {
       w.el.hidden = true;
       marks();
       say(`${w.el.getAttribute('aria-label')} minimised.`);
+      fx?.play('close');
       dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`)?.focus();
     }
   });
@@ -301,6 +330,8 @@ export async function openDesktop(button: HTMLButtonElement) {
   clock();
   const ticking = setInterval(clock, 15_000);
   delete button.dataset.busy;
+  fx = sounds;
+  fx?.play('in');
   const behind = () => [...document.body.children].filter((el) => el !== desk) as HTMLElement[];
   await switching('in', () => {
     delete desk.dataset.loading;
@@ -334,6 +365,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     if (busy) return;
     busy = true;
     out.setAttribute('aria-checked', 'false');
+    fx?.play('out');
     await new Promise((done) => setTimeout(done, still.matches ? 0 : 220));
     // The page window in front is the one that grows back.
     const last = front(wins.filter((w) => w.frame));
