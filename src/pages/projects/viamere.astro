@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+import HowItsBuilt from '../../components/HowItsBuilt.astro';
+import ViamereFilm from '../../components/viamere/ViamereFilm.astro';
+import ViamereClip from '../../components/viamere/ViamereClip.astro';
+import ViamereSwitchboard from '../../components/viamere/ViamereSwitchboard.astro';
+import ViamereWeather from '../../components/viamere/ViamereWeather.astro';
+import { LIVE, SOURCE } from '../../data/viamere';
+
+const slides = [
+  { tab: 'Follow a request', src: '/media/viamere/follow', alt: 'The camera beside a server that asks the session cache for a basket, with the step explained in a panel.',
+    text: 'Ride along with one visitor’s request to the database and back. Every step is explained, with the rule that let it through.' },
+  { tab: 'Dive to a cable', src: '/media/viamere/dive', alt: 'Under water, looking through the round gate in the sea wall along a cable.',
+    text: 'Follow a cable along the sea bed, through the gate in the wall and ashore.' },
+  { tab: 'See how it was built', src: '/media/viamere/history', alt: 'The islands from above, with a panel that lists what the second zone opened and closed.',
+    text: 'Step through five versions of a network, and see what each change opened, closed or sent another way.' },
+  { tab: 'Visit another network', src: '/media/viamere/saltmere', alt: 'The harbor of Saltmere Observatory, with red cranes and blue and white buildings.',
+    text: 'There are five made-up networks: an online shop, an ocean observatory, a boat builder, a service without servers and a radio station on two continents.' },
+];
+const link = 'text-accent underline underline-offset-4';
+---
+
+<BaseLayout
+  title="Viamere — Vylera"
+  description="An interactive simulation of a cloud network as islands in the sea. Follow requests, switch things off and see what fails and why, in your browser."
+  image="/media/viamere-og.jpg"
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div class="lg:col-span-5">
+        <p class="label text-accent mb-3">Viamere 0.1.0 · Early build</p>
+        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-5">
+          A cloud network you can sail around in.
+        </h1>
+        <p class="font-serif text-lg text-muted leading-relaxed mb-8">
+          Viamere is an interactive simulation. It shows a cloud network as islands in the sea, with requests as light in the cables and large transfers as ships. Switch something off or start a storm, and see what still works and which rule decided it.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 mb-5">
+          <a href={LIVE} target="_blank" rel="noopener" class="btn-primary">Try it in your browser <span aria-hidden="true">↗</span></a>
+          <a href={SOURCE} target="_blank" rel="noopener noreferrer" class="btn-secondary">View source</a>
+        </div>
+        <p class="text-xs text-muted font-mono leading-relaxed">
+          Made for a computer with a graphics card.
+          <br />Nothing to install, and no account.
+          <br />Music starts with your first click.
+          <br />Ideas and direction by Brian.
+          <br /><span class="credit mt-2">Built with AI agents</span>
+        </p>
+      </div>
+      <div class="lg:col-span-7 min-w-0"><ViamereFilm /></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mt-12 sm:mt-16">
+      <ViamereClip name="viamere-star" title="Falling star" text="A whole region is lost." label="Recording of Viamere: a bright star falls onto the island city, and a fireball larger than the city grows over the sea." />
+      <ViamereClip name="viamere-hole" title="Singularity" text="An AI agent with too many rights deletes everything." label="Recording of Viamere, sped up: a black hole opens over the island city and grows until its glowing disk covers the sky." />
+    </div>
+  </section>
+
+  <ViamereSwitchboard />
+  <ViamereWeather />
+
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="max-w-2xl mb-8">
+      <p class="label text-accent mb-3">Look around</p>
+      <h2 class="font-serif text-3xl sm:text-4xl text-ink">See a network from the inside.</h2>
+    </div>
+    <Gallery label="Viamere in pictures" slides={slides} />
+  </section>
+
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div>
+        <p class="label text-accent mb-3">What works today</p>
+        <ul class="space-y-3 text-[0.98rem] text-ink/90 leading-relaxed list-disc pl-5">
+          <li>23 short lessons, ten of them on networking from the beginning, and a separate quiz with explained answers.</li>
+          <li>Ten disasters. In several of them you act while they happen and compare two runs.</li>
+          <li>Rules, routes and whole data centers that you can switch off.</li>
+          <li>Drones and planes that stand for AI agents and show what an agent may do. They are not AI themselves.</li>
+          <li>Your own network from a Terraform or CloudFormation file in JSON. The file is only read, and it stays on your computer.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="label text-warn mb-3">Good to know</p>
+        <ul class="space-y-3 text-[0.98rem] text-muted leading-relaxed list-disc pl-5">
+          <li>The companies, their networks and all attacks are made up. Viamere never connects to a real cloud account.</li>
+          <li>It has been tested only in Chrome and Edge on Windows, on one fast graphics card. A phone shows a notice and can go on.</li>
+          <li>Opening files is new and has not been tried with a real Terraform file that holds AWS resources.</li>
+          <li>Names, identity rules and failover are not calculated. Where the rules give no answer, Viamere says so.</li>
+          <li>No cloud provider or certified expert has reviewed what it teaches.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <HowItsBuilt
+    hardest="Letting everything on screen follow from the network’s rules, and saying “cannot be determined” wherever the rules give no answer."
+    approach="One evaluator reads the routes, firewall rules and gateways. Traffic, storms and lessons all ask it, and the 3D view only shows the result."
+    tech="TypeScript, Babylon.js, WebGPU with WebGL 2 as a fallback. Every shape and surface is generated by the code."
+  />
+
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-line">
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <a href={LIVE} target="_blank" rel="noopener" class="btn-primary">Try it in your browser <span aria-hidden="true">↗</span></a>
+      <a href={SOURCE} target="_blank" rel="noopener noreferrer" class="btn-secondary">View source</a>
+    </div>
+    <p class="text-sm text-muted m-0">
+      Viamere is open source under the MIT license. The music has <a class={link} href={`${SOURCE}/blob/main/public/audio/LICENSE.md`} target="_blank" rel="noopener noreferrer">its own terms</a>.
+    </p>
+  </section>
+</BaseLayout>

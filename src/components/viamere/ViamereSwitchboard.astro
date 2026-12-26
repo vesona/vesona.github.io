@@ -1,0 +1,202 @@
+---
+// A small map of Harrow & Vale, the first of Viamere's environments, with things to switch off. scripts/viamere.ts asks
+// Viamere's own evaluator what follows. The halves lie as they do in Viamere: zone north-1a left, north-1b right.
+const flows = [
+  { id: 'flow-shop', name: 'Visitors to the load balancer', d: 'M263 500V408' },
+  { id: 'flow-alb-catalog-a', name: 'Load balancer to Catalog A', d: 'M232 364C232 325 151 340 151 270' },
+  { id: 'flow-alb-orders-a', name: 'Load balancer to Orders A', d: 'M252 364C252 330 223 335 223 270' },
+  { id: 'flow-alb-orders-b', name: 'Load balancer to Orders B', d: 'M274 364C274 330 303 335 303 270' },
+  { id: 'flow-alb-catalog-b', name: 'Load balancer to Catalog B', d: 'M294 364C294 325 375 340 375 270' },
+  { id: 'flow-orders-a-db', name: 'Orders A to the database', d: 'M213 226C213 165 151 185 151 122' },
+  { id: 'flow-orders-a-cache', name: 'Orders A to the session cache', d: 'M226 226V122' },
+  { id: 'flow-orders-b-db', name: 'Orders B to the database', d: 'M298 226C298 150 163 195 163 122' },
+  { id: 'flow-orders-b-cache', name: 'Orders B to the session cache', d: 'M310 226C310 170 236 180 236 122' },
+  { id: 'flow-replication', name: 'Database to its replica', d: 'M151 78C151 46 340 46 340 78' },
+  { id: 'flow-catalog-a-assets', name: 'Catalog A to the picture storage', d: 'M117 248H74' },
+];
+const nodes = [
+  { id: 'db-orders', x: 151, y: 100, w: 66, label: ['Orders', 'database'] },
+  { id: 'cache-session', x: 223, y: 100, w: 66, label: ['Session', 'cache'] },
+  { id: 'db-replica', x: 340, y: 100, w: 100, label: ['Database', 'replica'] },
+  { id: 'catalog-a', x: 151, y: 248, w: 66, label: ['Catalog', 'A'] },
+  { id: 'orders-a', x: 223, y: 248, w: 66, label: ['Orders', 'A'] },
+  { id: 'orders-b', x: 303, y: 248, w: 66, label: ['Orders', 'B'] },
+  { id: 'catalog-b', x: 375, y: 248, w: 66, label: ['Catalog', 'B'] },
+  { id: 'alb-web', x: 263, y: 386, w: 120, label: ['Load', 'balancer'] },
+  { id: 'bucket-assets', x: 41, y: 248, w: 66, label: ['Picture', 'storage'] },
+];
+const islands = [[60, 88], [208, 88], [350, 76]];
+const rules = [
+  ['rt-public.default', 'The way out to the internet', 'a route'],
+  ['sg-app.in.alb', 'Load balancer may call the servers', 'a firewall rule'],
+  ['sg-data.in.app', 'Servers may use the database', 'a firewall rule'],
+  ['sg-cache.in.app', 'Servers may use the session cache', 'a firewall rule'],
+];
+const zones = [['', 'All on'], ['north-1a', 'Without north-1a'], ['north-1b', 'Without north-1b']];
+const tasks = [
+  ['orders', 'Stop the orders, but keep the catalog open.'],
+  ['half', 'Lose half of the shop, and still take orders.'],
+  ['whole', 'Take the whole shop offline with a single switch.'],
+];
+---
+
+<section id="try" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line" data-switchboard>
+  <div class="max-w-2xl mb-8">
+    <p class="label text-accent mb-3">Try it here</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-3">Switch something off. See what fails, and why.</h2>
+    <p class="text-muted leading-relaxed">
+      This is the network of Harrow &amp; Vale, an online shop made up for Viamere, drawn as a small map. The answers are worked out by the same rules that Viamere uses.
+    </p>
+  </div>
+  <noscript><p class="margin-note mb-6">The switches need JavaScript.</p></noscript>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div class="lg:col-span-7 lg:sticky lg:top-20 min-w-0">
+      <div class="window-frame">
+        <div class="window-frame-bar gap-3">
+          <span class="truncate">Harrow &amp; Vale · fictional</span>
+          <button type="button" data-reset class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Everything back on</button>
+        </div>
+        <svg data-map class="sw-map block w-full h-auto" viewBox="0 0 440 536" aria-hidden="true">
+          <rect class="sw-wall" x="100" y="24" width="326" height="426" />
+          {islands.map(([y, h]) => <rect class="sw-land" x="110" y={y} width="306" height={h} rx="3" />)}
+          <rect class="sw-land" x="3" y="214" width="76" height="68" rx="3" />
+          <g data-half="north-1a"><rect class="sw-half" x="104" y="28" width="159" height="418" /><text class="sw-zone" x="112" y="42" text-anchor="start">north-1a</text></g>
+          <g data-half="north-1b"><rect class="sw-half" x="263" y="28" width="159" height="418" /><text class="sw-zone" x="414" y="42" text-anchor="end">north-1b</text></g>
+          <path class="sw-divide" d="M263 28V446" />
+          <rect class="sw-gate" x="247" y="443" width="32" height="14" />
+          {flows.map((f, i) => (
+            <g data-flow={f.id} data-state="works">
+              <path id={`p-${f.id}`} class="sw-line" d={f.d} />
+              <circle class="sw-dot" r="3.2" data-dot>
+                <animateMotion dur={`${2.6 + (i % 3) * 0.4}s`} begin={`${-i * 0.7}s`} repeatCount="indefinite"><mpath href={`#p-${f.id}`} /></animateMotion>
+              </circle>
+              <path class="sw-hit" d={f.d} />
+            </g>
+          ))}
+          {nodes.map((n) => (
+            <g data-node={n.id} data-state="works" class="sw-node">
+              <rect x={n.x - n.w / 2} y={n.y - 22} width={n.w} height="44" rx="2" />
+              {n.label.map((t, i) => <text x={n.x} y={n.y - 3 + i * 14}>{t}</text>)}
+            </g>
+          ))}
+          <g class="sw-node"><rect x="213" y="492" width="100" height="30" rx="15" /><text x="263" y="511">Visitors</text></g>
+          <text class="sw-zone" x="285" y="471" text-anchor="start">Wall: private network</text>
+        </svg>
+      </div>
+      <p class="text-xs text-muted mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
+        <span><span class="sw-key" data-state="works"></span>Works</span>
+        <span><span class="sw-key" data-state="blocked"></span>Blocked by a rule</span>
+        <span><span class="sw-key" data-state="lost"></span>Lost with the zone</span>
+        <span><span class="sw-key" data-state="undetermined"></span>Cannot be determined</span>
+      </p>
+    </div>
+
+    <div class="lg:col-span-5 min-w-0 space-y-7">
+      <div>
+        <p class="label mb-2.5">Three things to try</p>
+        <ol class="list-none p-0 m-0 space-y-1.5 text-[0.98rem] text-ink">
+          {tasks.map(([id, text]) => <li data-task={id} class="flex gap-2.5"><span data-tick class="sw-tick" aria-hidden="true"></span>{text}</li>)}
+        </ol>
+      </div>
+
+      <div>
+        <p class="label mb-2.5" id="sw-zones">Data centers</p>
+        <div class="flex flex-wrap gap-2" role="group" aria-labelledby="sw-zones">
+          {zones.map(([id, label], i) => <button type="button" data-zone={id} aria-pressed={i ? 'false' : 'true'} class="sw-button">{label}</button>)}
+        </div>
+      </div>
+
+      <fieldset class="border-0 p-0 min-w-0">
+        <legend class="label mb-2.5 p-0">Rules</legend>
+        <div class="divide-y divide-line border-y border-line">
+          {rules.map(([id, label, kind]) => (
+            <label class="flex items-center gap-3 py-2.5 cursor-pointer text-[0.98rem] text-ink">
+              <input type="checkbox" data-rule={id} checked autocomplete="off" class="sw-check shrink-0" />
+              <span>{label} <span class="text-xs text-muted">· {kind}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div aria-live="polite">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div data-answer="browse" data-state="works" class="sw-answer"><span class="text-sm text-muted">Look at products</span><strong data-word class="block font-serif text-2xl">Works</strong></div>
+          <div data-answer="order" data-state="works" class="sw-answer"><span class="text-sm text-muted">Place an order</span><strong data-word class="block font-serif text-2xl">Works</strong></div>
+        </div>
+        <div data-why class="space-y-2 text-[0.95rem] text-ink/90 leading-relaxed"></div>
+      </div>
+      <details data-unknown hidden class="border-l-2 border-warn pl-4 text-[0.95rem] text-muted leading-relaxed">
+        <summary class="cursor-pointer text-ink font-semibold">What this cannot tell you</summary>
+        <ul class="list-disc pl-5 mt-2 mb-0 space-y-2"></ul>
+      </details>
+    </div>
+  </div>
+
+  <div class="mt-10 border border-line rounded-[3px] bg-surface p-5 sm:p-6">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 mb-3">
+      <label for="sw-connection" class="font-serif text-xl text-ink">Ask about one connection</label>
+      <select id="sw-connection" data-connection autocomplete="off" class="min-w-0 max-w-full border border-rule rounded-[2px] bg-surface text-ink text-sm px-2.5 py-2 cursor-pointer">
+        {flows.map((f) => <option value={f.id} selected={f.id === 'flow-orders-b-db'}>{f.name}</option>)}
+      </select>
+      <span data-verdict class="sw-verdict"></span>
+    </div>
+    <p class="text-muted text-[0.95rem] m-0 mb-4"><span data-reason></span> You can also click a line on the map.</p>
+    <ol data-steps class="list-none p-0 m-0 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-sm text-muted leading-relaxed"></ol>
+  </div>
+</section>
+
+<style is:global>
+  .sw-map { background: var(--sunk); }
+  .sw-wall { fill: none; stroke: var(--rule); stroke-width: 5; }
+  .sw-gate { fill: var(--sunk); stroke: var(--rule); stroke-width: 2; }
+  .sw-land { fill: var(--surface); stroke: var(--line); }
+  .sw-half { fill: none; }
+  .sw-divide { stroke: var(--rule); stroke-dasharray: 2 5; }
+  .sw-zone { fill: var(--muted); font: 10.5px var(--font-mono, monospace); }
+  .sw-node rect { fill: var(--bg); stroke: var(--rule); stroke-width: 1.2; }
+  .sw-node text { fill: var(--ink); font: 600 11.5px 'Source Sans 3 Variable', sans-serif; text-anchor: middle; }
+  .sw-node { pointer-events: none; }
+  .sw-node[data-state='stuck'] rect { stroke: var(--warn); stroke-width: 2; }
+  .sw-node[data-state='lost'] rect { stroke: var(--bad); stroke-dasharray: 3 3; }
+  .sw-node[data-state='lost'] text { fill: var(--bad); text-decoration: line-through; }
+  [data-half][data-state='lost'] .sw-half { fill: color-mix(in srgb, var(--bad) 13%, transparent); }
+  [data-half][data-state='lost'] .sw-zone { fill: var(--bad); }
+
+  .sw-line { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+  .sw-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+  .sw-dot { fill: var(--accent); }
+  [data-flow]:hover .sw-line, [data-flow][data-picked] .sw-line { stroke-width: 3.6; }
+  [data-flow][data-state='blocked'] .sw-line { stroke: var(--warn); stroke-dasharray: 7 5; }
+  [data-flow][data-state='lost'] .sw-line { stroke: var(--bad); stroke-dasharray: 2 5; }
+  [data-flow][data-state='undetermined'] .sw-line { stroke: var(--muted); stroke-dasharray: 10 3 2 3; }
+  [data-flow]:not([data-state='works']) .sw-dot { display: none; }
+
+  .sw-key { display: inline-block; width: 1.6rem; margin-right: 0.45rem; vertical-align: middle; border-top: 2px solid var(--accent); }
+  .sw-key[data-state='blocked'] { border-top: 2px dashed var(--warn); }
+  .sw-key[data-state='lost'] { border-top: 2px dotted var(--bad); }
+  .sw-key[data-state='undetermined'] { border-top: 2px dashed var(--muted); }
+
+  .sw-button { min-height: 2.5rem; padding: 0.25rem 0.9rem; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); color: var(--ink); font-size: 0.875rem; cursor: pointer; }
+  .sw-button:hover { border-color: var(--accent); }
+  .sw-button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .sw-check { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .sw-tick { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; border: 1.5px solid var(--rule); border-radius: 2px; font-size: 0.8rem; line-height: 1; display: grid; place-items: center; }
+  [data-done] .sw-tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .sw-answer { border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 2px; background: var(--surface); padding: 0.7rem 0.9rem; }
+  .sw-answer strong { color: var(--good); }
+  .sw-answer[data-state='blocked'] { border-left-color: var(--bad); }
+  .sw-answer[data-state='blocked'] strong { color: var(--bad); }
+  .sw-verdict { font-size: 0.875rem; font-weight: 600; color: var(--good); }
+  .sw-verdict[data-state='blocked'] { color: var(--warn); }
+  .sw-verdict[data-state='lost'] { color: var(--bad); }
+  .sw-verdict[data-state='undetermined'] { color: var(--muted); }
+  .sw-step { display: grid; grid-template-columns: 1.4rem 1fr; }
+  .sw-mark { font-weight: 700; color: var(--good); }
+  .sw-step[data-result='block'] .sw-mark { color: var(--warn); }
+  .sw-step:is([data-result='unknown'], [data-result='info']) .sw-mark { color: var(--muted); }
+</style>
+
+<script>
+  import '../../scripts/viamere';
+</script>

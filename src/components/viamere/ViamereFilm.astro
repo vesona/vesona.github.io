@@ -1,0 +1,15 @@
+---
+// The promo video. To swap it, replace public/media/viamere-promo.mp4 (and .webp for the still), and
+// viamere-promo-small.mp4, the same film at 960x540 for phones. Without the .mp4 the still is
+// shown alone. Its music by ElevenMusic has to be named in plain sight wherever it plays.
+import LabVideo from '../LabVideo.astro';
+
+---
+
+<figure class="m-0">
+  <LabVideo wide sound large loop={false} name="viamere-promo" title="Viamere"
+    label="Film from Viamere: islands in the sea, one request on its way through a cable, a data center switched off, a tornado, and a black hole that tears the planet apart. It breaks off there." />
+  <figcaption class="text-xs text-muted mt-2.5">
+    Recorded in Viamere 0.1.0. Sound is off until you turn it on. Music: “Open Water” by Vylera, and <span class="text-ink">Made with ElevenMusic</span>.
+  </figcaption>
+</figure>

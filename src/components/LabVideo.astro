@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+
 interface Props {
   title: string;
   /** File name in /media, without the extension. */
@@ -7,6 +9,10 @@ interface Props {
   loop?: boolean;
   /** A 16:9 film of the 3D places instead of a 16:10 app screen. */
   wide?: boolean;
+  /** The film has sound. It still starts silent, and gets a button to turn the sound on. */
+  sound?: boolean;
+  /** A large film: it starts by itself only on wide screens. Elsewhere the still waits for a click, and nothing is loaded before it. */
+  large?: boolean;
 }
 const {
   title,
@@ -14,19 +20,27 @@ const {
   label = 'Recording of Veyra Labs: a failed inventory service is inspected and fixed in the terminal, then scored 100 out of 100.',
   loop = true,
   wide = false,
+  sound = false,
+  large = false,
 } = Astro.props;
 const height = wide ? 810 : 900;
+// Without a recording the still stands alone, so a film can be added or taken out by its file.
+const film = existsSync(`public/media/${name}.mp4`);
+// A smaller file for phones, if there is one.
+const small = existsSync(`public/media/${name}-small.mp4`);
 const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
 ---
 
-<div class="window-frame" data-lab-video>
+{film ? <div class="window-frame" data-lab-video data-large={large || undefined}>
   <div class="window-frame-bar gap-3">
     <span class="truncate">{title}</span>
     <span class="flex gap-3 shrink-0">
+      {sound && <button type="button" data-sound class="text-xs text-accent hover:text-ink underline underline-offset-2 cursor-pointer">Sound on</button>}
       <button type="button" data-play class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Play</button>
       <button type="button" data-full class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Enlarge</button>
     </span>
   </div>
+  <div class="relative">
   <video
     class={`w-full h-auto block ${shape} bg-[#121411]`}
     width="1440"
@@ -38,10 +52,22 @@ const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
     data-poster={`/media/${name}.webp`}
     aria-label={label}
   >
+    {small && <source src={`/media/${name}-small.mp4`} type="video/mp4" media="(max-width: 767px)" />}
     <source src={`/media/${name}.mp4`} type="video/mp4" />
   </video>
+  {large && <button type="button" data-start hidden aria-label="Play the film" class="absolute inset-0 w-full grid place-items-center cursor-pointer group">
+    <span class="grid place-items-center w-16 h-16 rounded-full bg-[#121411]/80 border border-white/30 text-white group-hover:bg-[#121411]">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+    </span>
+  </button>}
+  </div>
   <noscript><img class={`w-full h-auto block ${shape}`} width="1440" height={height} loading="lazy" src={`/media/${name}.webp`} alt={label} /></noscript>
+</div> : (
+<div class="window-frame">
+  <div class="window-frame-bar"><span class="truncate">{title}</span></div>
+  <img class={`w-full h-auto block ${shape}`} width="1440" height={height} loading="lazy" decoding="async" src={`/media/${name}.webp`} alt={label} />
 </div>
+)}
 
 <script>
   // Posters and clips load only as they come near the screen; a clip plays only while it can be seen.
@@ -53,7 +79,11 @@ const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
   });
 
   document.addEventListener('astro:page-load', () => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wide = window.matchMedia('(min-width: 1024px)').matches;
+    // Whether a film has to wait for a click.
+    const waits = (video: HTMLVideoElement) => still || (!wide && !!video.closest<HTMLElement>('[data-large]'));
     const near = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -69,7 +99,7 @@ const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
         entries.forEach((e) => {
           const video = e.target as HTMLVideoElement;
           if (!e.isIntersecting) video.pause();
-          else if (!still && !video.dataset.stopped && !video.ended) video.play().catch(() => {});
+          else if ((!waits(video) || video.dataset.started) && !video.dataset.stopped && !video.ended) video.play().catch(() => {});
         }),
       { threshold: 0.35 },
     );
@@ -84,6 +114,13 @@ const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
       if (frame.dataset.bound) return;
       frame.dataset.bound = '1';
       const label = () => (play.textContent = video.paused ? 'Play' : 'Pause');
+      const start = frame.querySelector<HTMLButtonElement>('[data-start]');
+      if (start) start.hidden = !waits(video);
+      start?.addEventListener('click', () => { play.click(); play.focus(); });
+      video.addEventListener('play', () => {
+        video.dataset.started = '1';
+        if (start) start.hidden = true;
+      });
       video.addEventListener('play', label);
       video.addEventListener('pause', label);
       play.addEventListener('click', () => {
@@ -94,6 +131,16 @@ const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
           video.dataset.stopped = '1';
           video.pause();
         }
+      });
+      // Turning the sound on also starts the film, from the beginning if it had only been running silently.
+      const sound = frame.querySelector<HTMLButtonElement>('[data-sound]');
+      video.addEventListener('volumechange', () => sound && (sound.textContent = video.muted ? 'Sound on' : 'Sound off'));
+      sound?.addEventListener('click', () => {
+        video.muted = !video.muted;
+        if (video.muted) return;
+        video.currentTime = 0;
+        delete video.dataset.stopped;
+        video.play().catch(() => {});
       });
       frame.querySelector('[data-full]')!.addEventListener('click', () => {
         // iPhones only offer full screen on the video element itself.

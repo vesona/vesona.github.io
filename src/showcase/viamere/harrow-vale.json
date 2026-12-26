@@ -1,0 +1,457 @@
+{
+  "id": "harrow-vale-production",
+  "company": "Harrow & Vale",
+  "environment": "Production",
+  "description": "The production environment of a fictional outdoor equipment retailer: an online shop, an orders API and the data behind them.",
+  "region": "north-1",
+  "resources": [
+    {
+      "id": "internet", "type": "external-network", "name": "Public Internet", "district": "network",
+      "config": { "cidr": "0.0.0.0/0", "facts": { "Trust": "None assumed", "Stands for": "Any public address" } },
+      "purpose": "Everything outside the company's control: shoppers, partners, and anyone else who can send a packet.",
+      "lesson": "The internet is not a resource you own. It appears here because every path in or out has to cross it.",
+      "simplification": "One platform stands for every public address, so answers that depend on a specific caller are reported as undetermined."
+    },
+    {
+      "id": "vpc-main", "type": "vpc", "name": "Main VPC", "district": "network",
+      "config": { "cidr": "10.20.0.0/16", "facts": { "Address space": "65,536 addresses", "Zones used": "2" } },
+      "purpose": "A private address space that belongs to one company. Every subnet is a slice of it.",
+      "lesson": "The outer wall is the VPC boundary. Nothing crosses it except through a gateway someone attached on purpose.",
+      "simplification": "Peering, IPv6 and VPN connections are left out."
+    },
+    {
+      "id": "igw", "type": "internet-gateway", "name": "Internet Gateway", "district": "network",
+      "config": { "vpc": "vpc-main", "facts": { "Filtering": "None", "Scaling": "Managed by the provider" } },
+      "purpose": "The one opening between the VPC and the public internet.",
+      "lesson": "An internet gateway only joins the two networks. It does not check who comes in. It translates public addresses to private ones and filters nothing."
+    },
+    {
+      "id": "rt-public", "type": "route-table", "name": "Public Route Table", "district": "network",
+      "config": {
+        "vpc": "vpc-main",
+        "routes": [
+          { "id": "rt-public.local", "destination": "10.20.0.0/16", "target": "local" },
+          { "id": "rt-public.default", "destination": "0.0.0.0/0", "target": "igw", "note": "This route is what makes the subnets public." }
+        ]
+      },
+      "purpose": "Tells the public subnets where to send traffic.",
+      "lesson": "A subnet is public because its table has a route to the internet gateway. The name on the subnet changes nothing."
+    },
+    {
+      "id": "rt-private-a", "type": "route-table", "name": "Private Route Table A", "district": "network",
+      "config": {
+        "vpc": "vpc-main",
+        "routes": [
+          { "id": "rt-private-a.local", "destination": "10.20.0.0/16", "target": "local" },
+          { "id": "rt-private-a.default", "destination": "0.0.0.0/0", "target": "nat-a" },
+          { "id": "rt-private-a.storage", "destination": "prefix:object-storage", "target": "vpce-storage" }
+        ]
+      },
+      "purpose": "Gives zone A's application subnet an outbound-only way to the internet and a private way to storage.",
+      "lesson": "The most specific route wins. Storage traffic matches the prefix route before the default route."
+    },
+    {
+      "id": "rt-private-b", "type": "route-table", "name": "Private Route Table B", "district": "network",
+      "config": {
+        "vpc": "vpc-main",
+        "routes": [
+          { "id": "rt-private-b.local", "destination": "10.20.0.0/16", "target": "local" },
+          { "id": "rt-private-b.default", "destination": "0.0.0.0/0", "target": "nat-b" },
+          { "id": "rt-private-b.storage", "destination": "prefix:object-storage", "target": "vpce-storage" }
+        ]
+      },
+      "purpose": "The same decisions for zone B, using zone B's own NAT gateway.",
+      "lesson": "Each zone has its own table so that losing one zone's NAT gateway does not cut off the other."
+    },
+    {
+      "id": "rt-data", "type": "route-table", "name": "Data Route Table", "district": "network",
+      "config": {
+        "vpc": "vpc-main",
+        "routes": [
+          { "id": "rt-data.local", "destination": "10.20.0.0/16", "target": "local" },
+          { "id": "rt-data.default", "destination": "0.0.0.0/0", "target": "igw", "enabled": false, "note": "What if: give the data subnets an internet route." }
+        ]
+      },
+      "purpose": "Keeps the data subnets reachable only from inside the VPC.",
+      "lesson": "With only a local route, there is no path to the internet to protect, misconfigure or monitor."
+    },
+    {
+      "id": "subnet-public-a", "type": "subnet", "name": "Public Subnet A", "district": "network", "parent": "vpc-main",
+      "config": { "cidr": "10.20.0.0/24", "zone": "north-1a", "routeTable": "rt-public", "networkAcl": "nacl-public" },
+      "purpose": "Holds the few things in zone A that must be directly reachable from outside.",
+      "lesson": "Public placement makes a resource reachable, not exposed. It still needs a public address and an allowing rule."
+    },
+    {
+      "id": "subnet-public-b", "type": "subnet", "name": "Public Subnet B", "district": "network", "parent": "vpc-main",
+      "config": { "cidr": "10.20.1.0/24", "zone": "north-1b", "routeTable": "rt-public", "networkAcl": "nacl-public" },
+      "purpose": "The same role in zone B, so the entrance survives a zone failure.",
+      "lesson": "A subnet lives in exactly one availability zone. Resilience comes from having a matching pair."
+    },
+    {
+      "id": "subnet-app-a", "type": "subnet", "name": "App Subnet A", "district": "compute", "parent": "vpc-main",
+      "config": { "cidr": "10.20.16.0/22", "zone": "north-1a", "routeTable": "rt-private-a" },
+      "purpose": "Private space for zone A's application servers and services.",
+      "lesson": "Workloads here can start connections outward through NAT. Nobody outside can start one inward.",
+      "simplification": "Uses the default network ACL, which allows everything."
+    },
+    {
+      "id": "subnet-app-b", "type": "subnet", "name": "App Subnet B", "district": "compute", "parent": "vpc-main",
+      "config": { "cidr": "10.20.20.0/22", "zone": "north-1b", "routeTable": "rt-private-b" },
+      "purpose": "Private space for zone B's application servers and services.",
+      "lesson": "The open lots are unused addresses. Subnets are sized for growth because resizing them later is hard.",
+      "simplification": "Uses the default network ACL, which allows everything."
+    },
+    {
+      "id": "subnet-data-a", "type": "subnet", "name": "Data Subnet A", "district": "data", "parent": "vpc-main",
+      "config": { "cidr": "10.20.32.0/24", "zone": "north-1a", "routeTable": "rt-data", "networkAcl": "nacl-data" },
+      "purpose": "The most restricted ground in zone A, reserved for data stores.",
+      "lesson": "No internet route, a strict network ACL, and narrow security groups: three separate controls, any one of which can stop a packet."
+    },
+    {
+      "id": "subnet-data-b", "type": "subnet", "name": "Data Subnet B", "district": "data", "parent": "vpc-main",
+      "config": { "cidr": "10.20.33.0/24", "zone": "north-1b", "routeTable": "rt-data", "networkAcl": "nacl-data" },
+      "purpose": "Holds the standby copy of the orders database in a second zone.",
+      "lesson": "A replica in the same zone would fail together with the original."
+    },
+    {
+      "id": "nat-a", "type": "nat-gateway", "name": "NAT Gateway A", "district": "network", "parent": "subnet-public-a",
+      "lot": 0,
+      "config": { "interfaces": [{ "subnet": "subnet-public-a", "privateIp": "10.20.0.12", "publicIp": "198.18.0.12" }], "facts": { "Direction": "Outbound connections only" } },
+      "purpose": "Lets zone A's private servers fetch updates and call partners without being reachable themselves.",
+      "lesson": "It sits in a public subnet but serves private ones. Replies come back; new connections do not."
+    },
+    {
+      "id": "nat-b", "type": "nat-gateway", "name": "NAT Gateway B", "district": "network", "parent": "subnet-public-b",
+      "lot": 0,
+      "config": { "interfaces": [{ "subnet": "subnet-public-b", "privateIp": "10.20.1.12", "publicIp": "198.18.0.13" }], "facts": { "Direction": "Outbound connections only" } },
+      "purpose": "Outbound access for zone B.",
+      "lesson": "One NAT gateway per zone costs more than sharing, and removes a single point of failure."
+    },
+    {
+      "id": "nacl-public", "type": "network-acl", "name": "Public Network ACL", "district": "security",
+      "config": {
+        "vpc": "vpc-main",
+        "inbound": [
+          { "id": "nacl-public.in.100", "number": 100, "action": "allow", "protocol": "tcp", "ports": [443, 443], "cidr": "0.0.0.0/0" },
+          { "id": "nacl-public.in.110", "number": 110, "action": "allow", "protocol": "tcp", "ports": [22, 22], "cidr": "198.51.100.0/24", "note": "The company office network." },
+          { "id": "nacl-public.in.120", "number": 120, "action": "allow", "protocol": "all", "ports": [0, 65535], "cidr": "10.20.0.0/16" },
+          { "id": "nacl-public.in.130", "number": 130, "action": "allow", "protocol": "tcp", "ports": [1024, 65535], "cidr": "0.0.0.0/0", "note": "Replies to connections started from inside." }
+        ],
+        "outbound": [
+          { "id": "nacl-public.out.100", "number": 100, "action": "allow", "protocol": "all", "ports": [0, 65535], "cidr": "0.0.0.0/0" }
+        ]
+      },
+      "purpose": "A coarse filter at the edge of both public subnets.",
+      "lesson": "Network ACLs are stateless: the reply is checked as a separate packet, so high ports must be opened for it."
+    },
+    {
+      "id": "nacl-data", "type": "network-acl", "name": "Data Network ACL", "district": "security",
+      "config": {
+        "vpc": "vpc-main",
+        "inbound": [
+          { "id": "nacl-data.in.100", "number": 100, "action": "allow", "protocol": "tcp", "ports": [5432, 5432], "cidr": "10.20.16.0/21", "note": "Database traffic from the app subnets." },
+          { "id": "nacl-data.in.110", "number": 110, "action": "allow", "protocol": "tcp", "ports": [6379, 6379], "cidr": "10.20.16.0/21", "note": "Cache traffic from the app subnets." },
+          { "id": "nacl-data.in.120", "number": 120, "action": "allow", "protocol": "tcp", "ports": [1024, 65535], "cidr": "10.20.32.0/23", "note": "Replication between the data subnets, and its replies." }
+        ],
+        "outbound": [
+          { "id": "nacl-data.out.100", "number": 100, "action": "allow", "protocol": "tcp", "ports": [1024, 65535], "cidr": "10.20.16.0/21", "note": "Replies to the app subnets." },
+          { "id": "nacl-data.out.110", "number": 110, "action": "allow", "protocol": "tcp", "ports": [1024, 65535], "cidr": "10.20.32.0/23", "note": "Replication between the data subnets." }
+        ]
+      },
+      "purpose": "Only database and cache traffic from the app subnets may enter the data subnets.",
+      "lesson": "This check applies to the whole subnet, whatever the security groups on individual resources say."
+    },
+    {
+      "id": "vpce-storage", "type": "vpc-endpoint", "name": "Storage Endpoint", "district": "network",
+      "config": { "vpc": "vpc-main", "service": "object-storage", "facts": { "Kind": "Gateway endpoint", "Used by": "Route table entries" } },
+      "purpose": "A private way from the app subnets to object storage.",
+      "lesson": "Without it, storage traffic would leave through the NAT gateway and the internet gateway to reach a service next door."
+    },
+    {
+      "id": "alb-web", "type": "load-balancer", "name": "Web Load Balancer", "district": "compute",
+      "config": {
+        "internetFacing": true,
+        "interfaces": [
+          { "subnet": "subnet-public-a", "privateIp": "10.20.0.40", "publicIp": "198.18.0.40" },
+          { "subnet": "subnet-public-b", "privateIp": "10.20.1.40", "publicIp": "198.18.0.41" }
+        ],
+        "securityGroups": ["sg-alb"],
+        "listeners": [{ "protocol": "tcp", "port": 443, "label": "HTTPS, certificate managed here" }],
+        "facts": { "Health checks": "GET /healthz every 15 s", "Targets": "Catalog and Orders services" }
+      },
+      "purpose": "The only address shoppers ever connect to. It spreads requests across healthy servers in both zones.",
+      "lesson": "It ends the client's connection and opens a new one inward, so the servers behind it never face the internet.",
+      "simplification": "Target health and path rules are described but not evaluated."
+    },
+    {
+      "id": "bastion", "type": "virtual-machine", "name": "Bastion Host", "form": "watchtower", "district": "compute", "parent": "subnet-public-a",
+      "lot": 2,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-public-a", "privateIp": "10.20.0.22", "publicIp": "198.18.0.22" }],
+        "securityGroups": ["sg-bastion"],
+        "listeners": [{ "protocol": "tcp", "port": 22, "label": "SSH, from the office network" }],
+        "facts": { "Size": "2 vCPU, 4 GB", "Used by": "Operations staff" }
+      },
+      "purpose": "A single, watched way in for administrators.",
+      "lesson": "Whether the internet can reach it depends on who is asking, so the answer is \"undetermined\" for an unspecified caller."
+    },
+    {
+      "id": "catalog-a", "type": "container-service", "name": "Catalog Service A", "district": "compute", "parent": "subnet-app-a",
+      "lot": 2,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-app-a", "privateIp": "10.20.16.20" }],
+        "securityGroups": ["sg-app"],
+        "listeners": [{ "protocol": "tcp", "port": 8080, "label": "HTTP from the load balancer" }],
+        "units": 9,
+        "facts": { "Image": "catalog:4.12", "Tasks": "9 running", "Per task": "0.5 vCPU, 1 GB" }
+      },
+      "purpose": "Serves product pages. Small identical containers are added and removed with demand.",
+      "lesson": "Each stacked unit is one running container. Losing one is routine; the scheduler replaces it.",
+      "simplification": "One address stands for all of the service's tasks."
+    },
+    {
+      "id": "catalog-b", "type": "container-service", "name": "Catalog Service B", "district": "compute", "parent": "subnet-app-b",
+      "lot": 1,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-app-b", "privateIp": "10.20.20.20" }],
+        "securityGroups": ["sg-app"],
+        "listeners": [{ "protocol": "tcp", "port": 8080, "label": "HTTP from the load balancer" }],
+        "units": 6,
+        "facts": { "Image": "catalog:4.12", "Tasks": "6 running", "Per task": "0.5 vCPU, 1 GB" }
+      },
+      "purpose": "The same service in zone B, taking its share of requests.",
+      "lesson": "The two halves are not identical in size. Capacity follows demand, not symmetry.",
+      "simplification": "One address stands for all of the service's tasks."
+    },
+    {
+      "id": "orders-a", "type": "virtual-machine", "name": "Orders API A", "form": "rack-towers", "district": "compute", "parent": "subnet-app-a",
+      "lot": 0,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-app-a", "privateIp": "10.20.16.41" }],
+        "securityGroups": ["sg-app"],
+        "listeners": [
+          { "protocol": "tcp", "port": 8080, "label": "HTTP from the load balancer" },
+          { "protocol": "tcp", "port": 22, "label": "SSH from the bastion" }
+        ],
+        "units": 2,
+        "facts": { "Size": "8 vCPU, 32 GB", "Runs": "Orders API 2.8" }
+      },
+      "relationships": [{ "kind": "assumes", "target": "role-app", "note": "Uses this role's permissions to read assets." }],
+      "purpose": "Application server that turns a basket into an order.",
+      "lesson": "It depends on the database for every order. If that path breaks, this server is running but useless."
+    },
+    {
+      "id": "orders-b", "type": "virtual-machine", "name": "Orders API B", "form": "rack-towers", "district": "compute", "parent": "subnet-app-b",
+      "lot": 0,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-app-b", "privateIp": "10.20.20.41" }],
+        "securityGroups": ["sg-app"],
+        "listeners": [
+          { "protocol": "tcp", "port": 8080, "label": "HTTP from the load balancer" },
+          { "protocol": "tcp", "port": 22, "label": "SSH from the bastion" }
+        ],
+        "units": 2,
+        "facts": { "Size": "8 vCPU, 32 GB", "Runs": "Orders API 2.8" }
+      },
+      "relationships": [{ "kind": "assumes", "target": "role-app", "note": "Uses this role's permissions to read assets." }],
+      "purpose": "The second application server, in the other zone.",
+      "lesson": "It writes to the primary database in zone A, so its orders cross between zones."
+    },
+    {
+      "id": "worker", "type": "virtual-machine", "name": "Batch Worker", "form": "workshop", "district": "compute", "parent": "subnet-app-a",
+      "lot": 1,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-app-a", "privateIp": "10.20.16.60" }],
+        "securityGroups": ["sg-worker"],
+        "listeners": [{ "protocol": "tcp", "port": 22, "label": "SSH from the bastion" }],
+        "units": 1,
+        "facts": { "Size": "16 vCPU, 64 GB", "Runs": "Nightly invoices, stock sync" }
+      },
+      "relationships": [
+        { "kind": "mounts", "target": "volume-batch", "note": "Working space for invoice files." },
+        { "kind": "assumes", "target": "role-app", "note": "Uses this role's permissions to call services." }
+      ],
+      "purpose": "Does slow work in the background so shoppers never wait for it.",
+      "lesson": "It calls out to a payment partner through NAT, yet nothing on the internet can call it."
+    },
+    {
+      "id": "db-orders", "type": "database", "name": "Orders Database", "district": "data", "parent": "subnet-data-a",
+      "lot": 0,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-data-a", "privateIp": "10.20.32.10" }],
+        "securityGroups": ["sg-data"],
+        "listeners": [{ "protocol": "tcp", "port": 5432, "label": "SQL connections" }],
+        "units": 7,
+        "facts": { "Engine": "Relational, managed", "Role": "Primary, takes all writes", "Storage": "2 TB" }
+      },
+      "relationships": [
+        { "kind": "encrypted-by", "target": "key-data", "note": "Data at rest is encrypted with this key." },
+        { "kind": "backed-up-to", "target": "vault-backup", "note": "Nightly snapshot, kept 35 days." }
+      ],
+      "purpose": "The system of record for every order. Everything else here exists to keep this data correct and to let only the right callers reach it.",
+      "lesson": "Three upstream servers depend on it. Follow the pathways to see what stops if it does.",
+      "simplification": "Snapshots are shown as a relationship. The provider moves them outside your network."
+    },
+    {
+      "id": "db-replica", "type": "database", "name": "Orders Replica", "district": "data", "parent": "subnet-data-b",
+      "lot": 0,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-data-b", "privateIp": "10.20.33.10" }],
+        "securityGroups": ["sg-data"],
+        "listeners": [{ "protocol": "tcp", "port": 5432, "label": "Replication and read-only SQL" }],
+        "units": 4,
+        "facts": { "Engine": "Relational, managed", "Role": "Replica, read-only", "Storage": "2 TB" }
+      },
+      "relationships": [{ "kind": "encrypted-by", "target": "key-data", "note": "Data at rest is encrypted with this key." }],
+      "purpose": "A continuously updated copy in the other zone, ready to be promoted.",
+      "lesson": "A replica protects against losing a zone. It does not protect against a bad delete, which it copies faithfully."
+    },
+    {
+      "id": "cache-session", "type": "cache", "name": "Session Cache", "district": "data", "parent": "subnet-data-a",
+      "lot": 1,
+      "config": {
+        "interfaces": [{ "subnet": "subnet-data-a", "privateIp": "10.20.32.30" }],
+        "securityGroups": ["sg-cache"],
+        "listeners": [{ "protocol": "tcp", "port": 6379, "label": "Key-value commands" }],
+        "units": 12,
+        "facts": { "Engine": "In-memory key-value", "Expiry": "30 minutes", "Durable": "No" }
+      },
+      "purpose": "Keeps shopping baskets in memory so the database is not asked the same question repeatedly.",
+      "lesson": "It trades durability for speed. A service written to do without it only gets slower when it is lost. Here every order is taken to need it."
+    },
+    {
+      "id": "volume-batch", "type": "block-volume", "name": "Batch Volume", "district": "data",
+      "lot": 0,
+      "config": { "zone": "north-1a", "units": 10, "facts": { "Size": "500 GB", "Attached to": "One machine at a time" } },
+      "relationships": [{ "kind": "encrypted-by", "target": "key-data", "note": "Data at rest is encrypted with this key." }],
+      "purpose": "A disk that outlives the machine it is attached to.",
+      "lesson": "Persistent storage belongs to a zone, not to a server. Replace the worker and the files remain.",
+      "simplification": "The attachment uses the provider's storage network, so routes and security groups do not apply."
+    },
+    {
+      "id": "bucket-assets", "type": "object-storage", "name": "Asset Storage", "district": "data",
+      "lot": 2,
+      "config": { "service": "object-storage", "servicePrefix": "192.0.2.0/24", "units": 7, "facts": { "Objects": "4.1 million", "Holds": "Product images, invoices", "Public access": "Blocked" } },
+      "relationships": [{ "kind": "encrypted-by", "target": "key-data", "note": "Data at rest is encrypted with this key." }],
+      "purpose": "Stores files of any size, addressed by name rather than by disk.",
+      "lesson": "It stands outside the VPC wall because it is a regional service. A network path is only half of access; the other half is identity."
+    },
+    {
+      "id": "vault-backup", "type": "backup-vault", "name": "Backup Vault", "district": "data",
+      "lot": 1,
+      "config": { "facts": { "Schedule": "Nightly", "Retention": "35 days", "Deletion": "Locked during retention" } },
+      "relationships": [{ "kind": "encrypted-by", "target": "key-data", "note": "Recovery points are encrypted with this key." }],
+      "purpose": "Holds recovery points that stay intact even if the database or an administrator goes wrong.",
+      "lesson": "A replica copies every change at once, even a wrong one. A backup keeps the state of an earlier day, so a mistake can be undone."
+    },
+    {
+      "id": "sg-alb", "type": "security-group", "name": "Load Balancer Group", "district": "security",
+      "lot": 0,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [{ "id": "sg-alb.in.https", "protocol": "tcp", "ports": [443, 443], "peer": "0.0.0.0/0", "note": "Anyone may use the shop." }],
+        "egress": [{ "id": "sg-alb.out.app", "protocol": "tcp", "ports": [8080, 8080], "peer": "sg:sg-app" }]
+      },
+      "purpose": "Lets the public reach the load balancer, and lets the load balancer reach only the app services.",
+      "lesson": "Open to the world on one port is a deliberate decision here, not an accident."
+    },
+    {
+      "id": "sg-bastion", "type": "security-group", "name": "Bastion Group", "district": "security",
+      "lot": 1,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [{ "id": "sg-bastion.in.ssh", "protocol": "tcp", "ports": [22, 22], "peer": "198.51.100.0/24", "note": "Office network only." }],
+        "egress": [{ "id": "sg-bastion.out.ssh", "protocol": "tcp", "ports": [22, 22], "peer": "10.20.16.0/21" }]
+      },
+      "purpose": "Restricts administrator access to the office, and restricts what administrators can reach from there.",
+      "lesson": "Rules on the way out matter too. A stolen bastion session cannot reach the database."
+    },
+    {
+      "id": "sg-app", "type": "security-group", "name": "Application Group", "district": "security",
+      "lot": 2,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [
+          { "id": "sg-app.in.alb", "protocol": "tcp", "ports": [8080, 8080], "peer": "sg:sg-alb", "note": "Only the load balancer may call the services." },
+          { "id": "sg-app.in.ssh", "protocol": "tcp", "ports": [22, 22], "peer": "sg:sg-bastion" }
+        ],
+        "egress": [{ "id": "sg-app.out.all", "protocol": "all", "ports": [0, 65535], "peer": "0.0.0.0/0" }]
+      },
+      "purpose": "One set of rules shared by every catalog and orders server.",
+      "lesson": "It trusts another group instead of an address, so new servers are covered the moment they join."
+    },
+    {
+      "id": "sg-worker", "type": "security-group", "name": "Worker Group", "district": "security",
+      "lot": 3,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [{ "id": "sg-worker.in.ssh", "protocol": "tcp", "ports": [22, 22], "peer": "sg:sg-bastion" }],
+        "egress": [{ "id": "sg-worker.out.all", "protocol": "all", "ports": [0, 65535], "peer": "0.0.0.0/0" }]
+      },
+      "purpose": "Keeps the batch worker apart from the servers that face shoppers.",
+      "lesson": "A separate group costs nothing and lets each workload have only the access it needs."
+    },
+    {
+      "id": "sg-data", "type": "security-group", "name": "Database Group", "district": "security",
+      "lot": 4,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [
+          { "id": "sg-data.in.app", "protocol": "tcp", "ports": [5432, 5432], "peer": "sg:sg-app" },
+          { "id": "sg-data.in.worker", "protocol": "tcp", "ports": [5432, 5432], "peer": "sg:sg-worker" },
+          { "id": "sg-data.in.self", "protocol": "tcp", "ports": [5432, 5432], "peer": "sg:sg-data", "note": "Replication between members of this group." }
+        ],
+        "egress": [{ "id": "sg-data.out.self", "protocol": "tcp", "ports": [5432, 5432], "peer": "sg:sg-data" }]
+      },
+      "purpose": "Names exactly who may speak to the orders database.",
+      "lesson": "The database can hardly start a connection itself. Limiting outbound traffic makes stolen data harder to move."
+    },
+    {
+      "id": "sg-cache", "type": "security-group", "name": "Cache Group", "district": "security",
+      "lot": 5,
+      "config": {
+        "vpc": "vpc-main",
+        "ingress": [
+          { "id": "sg-cache.in.app", "protocol": "tcp", "ports": [6379, 6379], "peer": "sg:sg-app" },
+          { "id": "sg-cache.in.worker", "protocol": "tcp", "ports": [6379, 6379], "peer": "sg:sg-worker", "enabled": false, "note": "What if: let the batch worker read sessions." }
+        ],
+        "egress": []
+      },
+      "purpose": "Lets the application servers use the session cache, and nobody else.",
+      "lesson": "The batch worker sits in the same subnet as servers that are allowed in, and is still refused. Location is not permission."
+    },
+    {
+      "id": "role-app", "type": "identity-role", "name": "Application Role", "district": "security",
+      "lot": 6,
+      "config": { "facts": { "Trusted by": "Virtual machine service", "Grants": "Read assets, use data key", "Credentials": "Temporary, rotated automatically" } },
+      "relationships": [{ "kind": "attached-to", "target": "key-data", "note": "The role may use this key to decrypt." }],
+      "purpose": "An identity the servers borrow, instead of keeping a password on disk.",
+      "lesson": "A trust relationship says who may become this role. Permissions say what the role may do. A server needs both to use a service.",
+      "simplification": "Identity policies are described but never evaluated."
+    },
+    {
+      "id": "key-data", "type": "encryption-key", "name": "Data Key", "district": "security",
+      "lot": 7,
+      "config": { "facts": { "Rotation": "Yearly", "Protects": "Databases, volume, storage, backups" } },
+      "purpose": "Encrypts everything at rest, so copying the disk is not the same as reading the data.",
+      "lesson": "Encryption does not decide who can connect. It decides whether what they copied is readable."
+    }
+  ],
+  "flows": [
+    { "id": "flow-shop", "from": "internet", "to": "alb-web", "port": 443, "kind": "request", "purpose": "Shoppers open the site.", "bytesPerDay": 240000000000 },
+    { "id": "flow-admin", "from": "internet", "to": "bastion", "port": 22, "kind": "admin", "purpose": "Administrators sign in from the office.", "bytesPerDay": 25000000 },
+    { "id": "flow-alb-catalog-a", "from": "alb-web", "to": "catalog-a", "port": 8080, "kind": "request", "purpose": "Product page requests, zone A.", "bytesPerDay": 9000000000 },
+    { "id": "flow-alb-catalog-b", "from": "alb-web", "to": "catalog-b", "port": 8080, "kind": "request", "purpose": "Product page requests, zone B.", "bytesPerDay": 9000000000 },
+    { "id": "flow-alb-orders-a", "from": "alb-web", "to": "orders-a", "port": 8080, "kind": "request", "purpose": "Checkout requests, zone A.", "bytesPerDay": 600000000 },
+    { "id": "flow-alb-orders-b", "from": "alb-web", "to": "orders-b", "port": 8080, "kind": "request", "purpose": "Checkout requests, zone B.", "bytesPerDay": 600000000 },
+    { "id": "flow-orders-a-db", "from": "orders-a", "to": "db-orders", "port": 5432, "kind": "request", "purpose": "Reads and writes orders.", "bytesPerDay": 1400000000 },
+    { "id": "flow-orders-b-db", "from": "orders-b", "to": "db-orders", "port": 5432, "kind": "request", "purpose": "Reads and writes orders across zones.", "bytesPerDay": 1400000000 },
+    { "id": "flow-orders-a-cache", "from": "orders-a", "to": "cache-session", "port": 6379, "kind": "request", "purpose": "Loads the shopper's basket.", "bytesPerDay": 300000000 },
+    { "id": "flow-orders-b-cache", "from": "orders-b", "to": "cache-session", "port": 6379, "kind": "request", "purpose": "Loads the shopper's basket.", "bytesPerDay": 300000000 },
+    { "id": "flow-catalog-a-assets", "from": "catalog-a", "to": "bucket-assets", "port": 443, "kind": "bulk", "purpose": "Fetches product images.", "bytesPerDay": 210000000000 },
+    { "id": "flow-worker-db", "from": "worker", "to": "db-orders", "port": 5432, "kind": "background", "purpose": "Reads the day's orders for invoicing.", "bytesPerDay": 450000000 },
+    { "id": "flow-worker-partner", "from": "worker", "to": "internet", "port": 443, "kind": "background", "purpose": "Calls the payment partner.", "bytesPerDay": 12000000 },
+    { "id": "flow-replication", "from": "db-orders", "to": "db-replica", "port": 5432, "kind": "bulk", "purpose": "Streams every change to the replica.", "bytesPerDay": 3200000000 },
+    { "id": "flow-bastion-orders", "from": "bastion", "to": "orders-a", "port": 22, "kind": "admin", "purpose": "Administrators inspect a server.", "bytesPerDay": 4000000 }
+  ]
+}
