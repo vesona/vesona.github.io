@@ -2,6 +2,7 @@
 // the way out. A window holds the real page in a frame, so there is nothing to write twice.
 import './os.css';
 import { bio, terminal } from './os-apps';
+import { here, root, still, switching, trim, setTheme } from './os-shared';
 
 // name, what it opens, tile colour, drawing (24x24, stroked)
 const apps: [string, string, string, string][] = [
@@ -19,23 +20,8 @@ const moves = [['left', '← Left'], ['right', 'Right →'], ['up', '↑ Up'], [
 
 type Win = { app: string; el: HTMLElement; body: HTMLElement; frame?: HTMLIFrameElement; exact?: boolean };
 
-const root = document.documentElement;
-const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-const trim = (path: string) => path.replace(/\/$/, '') || '/';
-const here = () => trim(location.pathname);
 let running = false;
 let busy = false;
-
-/** Runs a change as an animated switch, or at once where the browser can't animate it or motion is turned off. */
-async function switching(way: 'in' | 'out', change: () => void) {
-  if (!document.startViewTransition || still.matches) return change();
-  root.dataset.osGoing = way;
-  try {
-    await document.startViewTransition(change).finished;
-  } finally {
-    delete root.dataset.osGoing;
-  }
-}
 
 /**
  * The first window holds the page laid out as wide as the screen and scaled to fit, so it is the same picture inside
@@ -176,7 +162,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     wins.push(w);
     desk.insertBefore(el, dock);
     if (app === 'bio') { name('About Brian'); bio(w.body, () => open('/about')); }
-    else if (app === 'term') { name('Terminal'); terminal(w.body, { open, close: () => close(w), exit: () => back(), theme: setTheme }); }
+    else if (app === 'term') { name('Terminal'); terminal(w.body, { open, close: () => close(w), exit: () => back(), theme: (theme) => setTheme(theme, wins.map((w) => w.frame)) }); }
     else {
       const frame = (w.frame = document.createElement('iframe'));
       frame.title = 'Page';
@@ -199,11 +185,6 @@ export async function openDesktop(button: HTMLButtonElement) {
     marks();
     say(`${apps.find((a) => a[1] === app)?.[0] ?? 'Page'} window opened.`);
     return w;
-  }
-
-  function setTheme(theme: 'light' | 'dark') {
-    try { localStorage.setItem('vylera-theme', theme); } catch {}
-    [document, ...wins.map((w) => w.frame?.contentDocument)].forEach((d) => d?.documentElement.setAttribute('data-theme', theme));
   }
 
   const maximise = (w: Win) => {

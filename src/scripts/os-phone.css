@@ -1,0 +1,67 @@
+/*
+ * The Vylera phone. Its own look: squared plates with the name inside, a status line and a two-word rail. The colours
+ * are all set here, so the same phone can be built into Veyra Labs later.
+ */
+.vy-phone {
+  --vy-wall: #dfe4da; --vy-bar: #f6f5f1; --vy-line: #c9c6b9; --vy-ink: #1b201d;
+  position: fixed; inset: 0; z-index: 100; height: 100dvh; display: flex; flex-direction: column;
+  background: var(--vy-wall); color: var(--vy-ink); touch-action: manipulation;
+}
+:root[data-theme='dark'] .vy-phone { --vy-wall: #12140f; --vy-bar: #1c1f1b; --vy-line: #353a32; --vy-ink: #e8e6dd; }
+
+.vy-status { flex: none; display: flex; justify-content: space-between; padding: max(6px, env(safe-area-inset-top)) 16px 6px; background: var(--vy-bar); border-bottom: 1px solid var(--vy-line); font: 0.75rem var(--font-mono); }
+.vy-screen { position: relative; flex: 1; min-height: 0; }
+.vy-home { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px 24px; }
+.vy-home h2 { font-size: 1.35rem; margin: 0 0 16px; }
+.vy-home ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.vy-home button {
+  width: 100%; min-height: 92px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: 12px; border-radius: 10px 10px 10px 2px; background: var(--c); color: #fff; font: 600 0.95rem var(--font-sans); text-align: left; cursor: pointer;
+  transition: transform 160ms ease;
+}
+.vy-home button:active { transform: scale(0.96); }
+.vy-home svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.vy-app { position: absolute; inset: 0; background: var(--bg); }
+.vy-app iframe { width: 100%; height: 100%; border: 0; background: var(--bg); }
+.vy-app .os-doc { padding: 24px 20px 40px; }
+.vy-app .os-term { font-size: 1rem; }
+
+.vy-rail { flex: none; display: flex; gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--vy-bar); border-top: 1px solid var(--vy-line); }
+.vy-rail button { flex: 1; min-height: 44px; border: 1px solid var(--vy-line); border-radius: 4px; font: 600 0.95rem var(--font-sans); cursor: pointer; }
+.vy-rail button[aria-current] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* A phone on its side has little height to spare. */
+@media (max-height: 460px) {
+  .vy-home { padding-block: 10px; }
+  .vy-home button { min-height: 72px; }
+  .vy-rail { padding-block: 4px max(4px, env(safe-area-inset-bottom)); }
+  .vy-rail button { min-height: 36px; }
+}
+
+/* The switch: the page folds into its plate while the other plates arrive. Going back, it unfolds from there. */
+:root[data-os-going='in'][data-os-phone]::view-transition-old(root) { z-index: 2; transform-origin: 0 0; animation: vy-fold 700ms cubic-bezier(0.65, 0, 0.25, 1) both !important; }
+@keyframes vy-fold {
+  0% { transform: none; clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--vy-x), var(--vy-y)) scale(var(--vy-scale)); clip-path: inset(0 0 var(--vy-crop) 0 round 36px); opacity: 0; }
+}
+:root[data-os-going='in'][data-os-phone] .vy-home li { animation: vy-arrive 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(250ms + var(--i) * 45ms) both; }
+@keyframes vy-arrive { from { transform: translateY(28px) scale(0.85); opacity: 0; } }
+:root[data-os-going='in'][data-os-phone] .vy-status { animation: os-vy-drop 400ms ease 350ms both; }
+:root[data-os-going='in'][data-os-phone] .vy-rail { animation: os-vy-up 400ms ease 350ms both; }
+@keyframes os-vy-drop { from { transform: translateY(-100%); } }
+@keyframes os-vy-up { from { transform: translateY(100%); } }
+
+/* Going back, the site opens out of its plate, over the phone. */
+:root[data-os-going='out'][data-os-phone]::view-transition-old(root) { z-index: 1; animation: none !important; }
+:root[data-os-going='out'][data-os-phone]::view-transition-new(root) { z-index: 2; animation: vy-unfold 600ms cubic-bezier(0.65, 0, 0.25, 1) both !important; }
+@keyframes vy-unfold {
+  from { clip-path: inset(var(--vy-y) var(--vy-right) var(--vy-bottom) var(--vy-x) round 10px); opacity: 0.3; }
+  30% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0 round 0); }
+}
+
+@media (prefers-reduced-motion: reduce) { .vy-home button { transition: none; } }
+@media (prefers-contrast: more) { .vy-phone { --vy-line: var(--vy-ink); } }
+@media (forced-colors: active) { .vy-home button, .vy-rail button { border: 1px solid ButtonText; } .vy-rail button[aria-current] { border-width: 3px; } }

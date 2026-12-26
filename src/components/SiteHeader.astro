@@ -97,6 +97,7 @@ const navItems = [
     aria-label="Mobile"
     class="hidden md:hidden border-t border-line bg-bg px-5 py-3 space-y-1"
   >
+    <OsSwitch menu />
     {navItems.map((item) => (
       <a
         href={item.href}

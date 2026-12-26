@@ -1,12 +1,18 @@
 ---
-// The switch that shows the site as a desktop. A sketch: only on wide screens.
-// The desktop itself (scripts/os.ts and its styles) loads when somebody first reaches for the switch.
+// The switch that shows the site as a desktop, or on narrower screens as a phone. Either one loads only when
+// somebody first reaches for the switch. `menu` is the copy in the phone menu, for screens too narrow for the header.
+const { menu = false } = Astro.props;
 ---
 
-<button type="button" role="switch" aria-checked="false" data-os-switch title="Show the site as a desktop"
-  class="os-switch hidden lg:inline-flex items-center gap-2 h-8 px-2 border border-line rounded-[2px] bg-surface cursor-pointer text-sm text-ink whitespace-nowrap hover:border-rule">
+<button type="button" role="switch" aria-checked="false" data-os-switch title={menu ? undefined : 'Show the site as a desktop or a phone'}
+  class:list={['os-switch items-center gap-2 cursor-pointer text-sm text-ink whitespace-nowrap',
+    menu ? 'lg:hidden flex w-full py-2 pl-3' : 'hidden min-[360px]:inline-flex h-8 px-1.5 lg:px-2 border border-line rounded-[2px] bg-surface hover:border-rule']}>
   <span class="os-track" aria-hidden="true"><span class="os-knob"></span></span>
-  <span>Desktop view</span>
+  {!menu && (
+    <svg class="lg:hidden w-3.5 h-4" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="15" rx="2" /><path d="M5.5 13.5h3" /></svg>
+  )}
+  <span class:list={['lg:hidden', !menu && 'max-sm:sr-only']}>Phone view</span>
+  {!menu && <span class="hidden lg:inline">Desktop view</span>}
 </button>
 
 <style is:global>
@@ -36,12 +42,15 @@
 </style>
 
 <script>
-  const load = () => import('../../scripts/os');
+  const wide = () => matchMedia('(min-width: 1024px)').matches;
+  const load = () => (wide() ? import('../../scripts/os').then((os) => os.openDesktop) : import('../../scripts/os-phone').then((os) => os.openPhone));
   document.addEventListener('astro:page-load', () => {
-    const button = document.querySelector<HTMLButtonElement>('[data-os-switch]');
-    if (!button || button.dataset.bound) return;
-    button.dataset.bound = '1';
-    button.addEventListener('pointerenter', load, { once: true });
-    button.addEventListener('click', () => load().then((os) => os.openDesktop(button)));
+    document.querySelectorAll<HTMLButtonElement>('[data-os-switch]:not([data-bound])').forEach((button) => {
+      // The desktop's and the phone's own switches are bound by them.
+      if (button.closest('.os')) return;
+      button.dataset.bound = '1';
+      button.addEventListener('pointerenter', load, { once: true });
+      button.addEventListener('click', () => load().then((open) => open(button)));
+    });
   });
 </script>
