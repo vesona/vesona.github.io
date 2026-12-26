@@ -1,25 +1,27 @@
 // The site as a desktop. The page shrinks into a window while the desktop builds up around it, and grows back on
 // the way out. A window holds the real page in a frame, so there is nothing to write twice.
 import './os.css';
+import { bio, terminal } from './os-apps';
 
-// name, address, tile colour, drawing (24x24, stroked)
+// name, what it opens, tile colour, drawing (24x24, stroked)
 const apps: [string, string, string, string][] = [
   ['Home', '/', '#2a6049', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
   ['Veyra Labs', '/veyra-labs', '#2d63b5', '<path d="M4 5h16v14H4z"/><path d="M7 10l3 2-3 2M12 15h5"/>'],
   ['Vyko Lang', '/vyko-lang', '#7a5599', '<path d="M9 5c-3 0 0 7-4 7 4 0 1 7 4 7M15 5c3 0 0 7 4 7-4 0-1 7-4 7"/>'],
   ['Viamere', '/projects/viamere', '#1f7f92', '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>'],
   ['Projects', '/projects', '#8a6420', '<path d="M3 6h7l2 2h9v11H3z"/>'],
-  ['About', '/about', '#4c5668', '<circle cx="12" cy="8" r="4"/><path d="M5 20c1-5 13-5 14 0"/>'],
+  ['About Brian', 'bio', '#4c5668', '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],
+  ['Terminal', 'term', '#232a36', '<path d="M5 8l4 4-4 4M12 17h7"/>'],
 ];
+
+type Win = { app: string; el: HTMLElement; body: HTMLElement; frame?: HTMLIFrameElement; exact?: boolean };
 
 const root = document.documentElement;
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-let desktop: HTMLElement | null = null;
+const trim = (path: string) => path.replace(/\/$/, '') || '/';
+const here = () => trim(location.pathname);
+let running = false;
 let busy = false;
-let back: () => void = () => {};
-
-const here = () => location.pathname.replace(/\/$/, '') || '/';
-const behind = () => [...document.body.children].filter((el) => el !== desktop) as HTMLElement[];
 
 /** Runs a change as an animated switch, or at once where the browser can't animate it or motion is turned off. */
 async function switching(way: 'in' | 'out', change: () => void) {
@@ -33,16 +35,23 @@ async function switching(way: 'in' | 'out', change: () => void) {
 }
 
 /**
- * The page is laid out as wide as the screen and scaled to fit its window, so it is the same picture inside as out.
- * The numbers it takes are also where the animation starts or ends. The site's header is left out: a window has none.
+ * The first window holds the page laid out as wide as the screen and scaled to fit, so it is the same picture inside
+ * as out. A window that is opened, moved in size or filled later lays the page out at its own width instead.
  */
-function fit(body: HTMLElement) {
+function lay({ body, frame, exact }: Win) {
+  if (!frame || !body.clientWidth) return;
+  const scale = exact ? body.clientWidth / root.clientWidth : 1;
+  frame.style.width = `${body.clientWidth / scale}px`;
+  frame.style.height = `${body.clientHeight / scale}px`;
+  frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
+}
+
+/** Where the switch animation starts or ends. The site's header is left out: a window has none. */
+function measure(body: HTMLElement) {
   const box = body.getBoundingClientRect();
   const scale = box.width / root.clientWidth;
   const header = document.querySelector<HTMLElement>('body > header')?.offsetHeight ?? 0;
   const set = (name: string, value: string) => root.style.setProperty(name, value);
-  set('--os-width', `${root.clientWidth}px`);
-  set('--os-height', `${box.height / scale}px`);
   set('--os-scale', `${scale}`);
   set('--os-grow', `${1 / scale}`);
   set('--os-x', `${box.left}px`);
@@ -52,17 +61,17 @@ function fit(body: HTMLElement) {
 }
 
 export async function openDesktop(button: HTMLButtonElement) {
-  if (busy || desktop) return;
-  busy = true;
+  if (busy || running) return;
+  busy = running = true;
   button.setAttribute('aria-checked', 'true');
   button.dataset.busy = '';
 
-  const el = document.createElement('div');
-  el.className = 'os';
-  el.dataset.loading = '';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'The site as a desktop');
-  el.innerHTML = `
+  const desk = document.createElement('div');
+  desk.className = 'os';
+  desk.dataset.loading = '';
+  desk.setAttribute('role', 'dialog');
+  desk.setAttribute('aria-label', 'The site as a desktop');
+  desk.innerHTML = `
     <svg class="os-wall" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M0 520C260 450 470 590 800 540S1350 420 1600 500V900H0z"/>
       <path d="M0 640C300 580 560 700 900 650S1380 570 1600 640V900H0z"/>
@@ -70,84 +79,250 @@ export async function openDesktop(button: HTMLButtonElement) {
     </svg>
     <div class="os-bar">
       <b>vylera</b><time></time>
-      <button type="button" role="switch" aria-checked="true" data-out class="os-switch"><span class="os-track" aria-hidden="true"><span class="os-knob"><i></i><i></i></span></span><span>Desktop</span></button>
+      <button type="button" role="switch" aria-checked="true" data-out class="os-switch"><span class="os-track" aria-hidden="true"><span class="os-knob"></span></span><span>Desktop</span></button>
     </div>
-    <div class="os-window">
-      <div class="os-title"><span></span></div>
-      <div class="os-body"><iframe data-os-window title="Page"></iframe></div>
-    </div>
-    <nav class="os-dock" aria-label="Pages">${apps.map(([name, href, color, draw], i) =>
-      `<button type="button" data-href="${href}" style="--c:${color};--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg><span>${name}</span></button>`).join('')}</nav>`;
+    <nav class="os-dock" aria-label="Apps">${apps.map(([name, app, color, draw], i) =>
+      `<button type="button" data-app="${app}" style="--c:${color};--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${draw}</svg><span>${name}</span></button>`).join('')}</nav>`;
+  const dock = desk.querySelector<HTMLElement>('.os-dock')!;
+  const out = desk.querySelector<HTMLButtonElement>('[data-out]')!;
 
-  const frame = el.querySelector('iframe')!;
-  const body = el.querySelector<HTMLElement>('.os-body')!;
-  const title = el.querySelector('.os-title span')!;
-  const at = () => frame.contentWindow!.location.pathname.replace(/\/$/, '') || '/';
-  const named = () => {
-    title.textContent = frame.contentDocument!.title;
-    el.querySelectorAll<HTMLElement>('[data-href]').forEach((b) => b.toggleAttribute('data-on', b.dataset.href === at()));
+  const wins: Win[] = [];
+  let top = 20;
+  const sizes = new ResizeObserver((all) => all.forEach((e) => { const w = wins.find((w) => w.body === e.target); if (w) lay(w); }));
+
+  const pathOf = (w: Win) => {
+    try {
+      const path = w.frame?.contentWindow?.location.pathname;
+      return path && path !== 'blank' ? trim(path) : w.app;
+    } catch {
+      return w.app;
+    }
   };
+  const marks = () => dock.querySelectorAll<HTMLElement>('[data-app]').forEach((b) =>
+    b.toggleAttribute('data-on', wins.some((w) => pathOf(w) === b.dataset.app)));
+  const front = (from: Win[] = wins) => from.filter((w) => !w.el.hidden).sort((a, b) => +b.el.style.zIndex - +a.el.style.zIndex)[0];
 
-  // The window is laid out and filled out of sight first, so the page is there when it arrives.
-  desktop = el;
-  document.body.append(el);
-  fit(body);
-  const scrolled = scrollY;
-  await new Promise<void>((done) => {
-    frame.addEventListener('load', () => done(), { once: true });
-    frame.src = location.pathname;
+  function raise(w: Win) {
+    w.el.hidden = false;
+    if (+w.el.style.zIndex !== top) w.el.style.zIndex = `${++top}`;
+    wins.forEach((other) => other.el.toggleAttribute('data-front', other === w));
+  }
+
+  function close(w: Win) {
+    sizes.unobserve(w.body);
+    wins.splice(wins.indexOf(w), 1);
+    w.el.dataset.gone = '';
+    setTimeout(() => w.el.remove(), still.matches ? 0 : 180);
+    const next = front();
+    if (next) raise(next);
+    else dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`)?.focus();
+    marks();
+  }
+
+  /** Opens an app, or brings its window to the front. `first` is the page being switched from. */
+  function open(app: string, first = false): Win {
+    const found = wins.find((w) => pathOf(w) === app);
+    if (found) {
+      raise(found);
+      return found;
+    }
+    const el = document.createElement('section');
+    el.className = 'os-window';
+    el.tabIndex = -1;
+    el.innerHTML = `
+      <header class="os-title" tabindex="0" aria-label="Window title. Arrow keys move the window.">
+        <span></span>
+        <div><button type="button" data-do="hide" aria-label="Minimise">–</button><button type="button" data-do="max" aria-label="Maximise">□</button><button type="button" data-do="close" aria-label="Close">×</button></div>
+      </header>
+      <div class="os-body"></div>
+      <i class="os-grip" aria-hidden="true"></i>`;
+    const w: Win = { app, el, body: el.querySelector('.os-body')!, exact: first };
+    const title = el.querySelector('header span')!;
+    const name = (text: string) => { title.textContent = text; el.setAttribute('aria-label', text); };
+
+    const [width, height] = app === 'term' ? [620, 380] : app === 'bio' ? [660, 640] : [880, 620];
+    const margin = Math.max(40, innerWidth * 0.09);
+    const step = (wins.length % 6) * 30;
+    const box = first
+      ? { left: margin, top: 64, width: innerWidth - 2 * margin, height: innerHeight - 176 }
+      : { width: Math.min(width, innerWidth - 80), height: Math.min(height, innerHeight - 260), left: 0, top: 68 + step };
+    if (!first) box.left = Math.max(20, (innerWidth - box.width) / 2 - 90 + step);
+    for (const [key, value] of Object.entries(box)) el.style.setProperty(key, `${value}px`);
+    if (!first) el.dataset.new = '';
+
+    wins.push(w);
+    desk.insertBefore(el, dock);
+    if (app === 'bio') { name('About Brian'); bio(w.body, () => open('/about')); }
+    else if (app === 'term') { name('Terminal'); terminal(w.body, { open, close: () => close(w), exit: () => back(), theme: setTheme }); }
+    else {
+      const frame = (w.frame = document.createElement('iframe'));
+      frame.title = 'Page';
+      frame.dataset.osWindow = '';
+      frame.addEventListener('load', () => {
+        const inside = frame.contentDocument;
+        if (!inside) return;
+        const named = () => { name(inside.title); marks(); };
+        inside.documentElement.style.scrollBehavior = 'auto';
+        inside.addEventListener('astro:page-load', named);
+        inside.addEventListener('pointerdown', () => raise(w), true);
+        inside.addEventListener('keydown', (e) => e.key === 'Escape' && !e.defaultPrevented && back());
+        named();
+      });
+      frame.src = app;
+      w.body.append(frame);
+    }
+    sizes.observe(w.body);
+    raise(w);
+    marks();
+    return w;
+  }
+
+  function setTheme(theme: 'light' | 'dark') {
+    try { localStorage.setItem('vylera-theme', theme); } catch {}
+    [document, ...wins.map((w) => w.frame?.contentDocument)].forEach((d) => d?.documentElement.setAttribute('data-theme', theme));
+  }
+
+  const maximise = (w: Win) => { w.exact = false; w.el.toggleAttribute('data-max'); };
+
+  /** Moves a window, or changes its size, keeping its title bar within reach. */
+  function shift(w: Win, dx: number, dy: number, size: boolean, from: DOMRect) {
+    const s = w.el.style;
+    if (size) {
+      w.exact = false;
+      s.width = `${Math.max(360, from.width + dx)}px`;
+      s.height = `${Math.max(220, from.height + dy)}px`;
+    } else {
+      s.left = `${Math.min(innerWidth - 80, Math.max(80 - from.width, from.left + dx))}px`;
+      s.top = `${Math.min(innerHeight - 60, Math.max(40, from.top + dy))}px`;
+    }
+  }
+
+  const windowAt = (target: EventTarget | null) => wins.find((w) => w.el.contains(target as Node));
+  desk.addEventListener('pointerdown', (down) => {
+    const w = windowAt(down.target);
+    if (!w) return;
+    raise(w);
+    const target = down.target as HTMLElement;
+    const size = target.classList.contains('os-grip');
+    if (down.button || w.el.hasAttribute('data-max') || target.closest('button') || (!size && !target.closest('.os-title'))) return;
+    down.preventDefault();
+    const from = w.el.getBoundingClientRect();
+    const move = (e: PointerEvent) => shift(w, e.clientX - down.clientX, e.clientY - down.clientY, size, from);
+    const drop = () => {
+      delete desk.dataset.drag;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', drop);
+      removeEventListener('pointercancel', drop);
+    };
+    desk.dataset.drag = '';
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
   });
-  const inside = frame.contentDocument!;
-  inside.documentElement.style.scrollBehavior = 'auto';
-  frame.contentWindow!.scrollTo(0, scrolled);
-  inside.addEventListener('astro:page-load', named);
-  inside.addEventListener('keydown', (e) => e.key === 'Escape' && !e.defaultPrevented && back());
-  named();
+  desk.addEventListener('keydown', (e) => {
+    const w = windowAt(e.target);
+    const arrow = { ArrowLeft: [-32, 0], ArrowRight: [32, 0], ArrowUp: [0, -32], ArrowDown: [0, 32] }[e.key];
+    if (!w || !arrow || w.el.hasAttribute('data-max') || !(e.target as Element).classList.contains('os-title')) return;
+    e.preventDefault();
+    shift(w, arrow[0], arrow[1], e.shiftKey, w.el.getBoundingClientRect());
+  });
+  desk.addEventListener('dblclick', (e) => {
+    const w = windowAt(e.target);
+    const target = e.target as Element;
+    if (w && target.closest('.os-title') && !target.closest('button')) maximise(w);
+  });
+  desk.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const app = target.closest<HTMLElement>('[data-app]')?.dataset.app;
+    if (app) {
+      const w = open(app);
+      (w.el.querySelector<HTMLElement>('input') ?? w.el).focus({ preventScroll: true });
+      return;
+    }
+    const w = windowAt(target);
+    const action = target.closest<HTMLElement>('[data-do]')?.dataset.do;
+    if (!w || !action) return;
+    if (action === 'close') close(w);
+    else if (action === 'max') maximise(w);
+    else {
+      w.el.hidden = true;
+      dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`)?.focus();
+    }
+  });
+  out.addEventListener('click', () => back());
+
+  // The first window is laid out and filled out of sight, so the page is there when it arrives.
+  document.body.append(desk);
+  const scrolled = scrollY;
+  const first = open(here(), true);
+  await new Promise<void>((done) => first.frame!.addEventListener('load', () => done(), { once: true }));
+  first.frame!.contentWindow!.scrollTo(0, scrolled);
   await new Promise((done) => setTimeout(done, 250));
 
-  const time = el.querySelector('time')!;
-  time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const clock = () => (desk.querySelector('time')!.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  clock();
+  const ticking = setInterval(clock, 15_000);
   delete button.dataset.busy;
+  const behind = () => [...document.body.children].filter((el) => el !== desk) as HTMLElement[];
   await switching('in', () => {
-    delete el.dataset.loading;
+    delete desk.dataset.loading;
+    measure(first.body);
     behind().forEach((other) => (other.inert = true));
     root.dataset.os = '';
   });
-
-  const out = el.querySelector<HTMLButtonElement>('[data-out]')!;
   out.focus({ preventScroll: true });
-  const resize = () => fit(body);
-  addEventListener('resize', resize);
+
   const escape = (e: KeyboardEvent) => e.key === 'Escape' && back();
-  back = async () => {
+  const teardown = () => {
+    removeEventListener('keydown', escape);
+    document.removeEventListener('astro:before-swap', teardown);
+    clearInterval(ticking);
+    sizes.disconnect();
+    desk.remove();
+    delete root.dataset.os;
+    behind().forEach((other) => (other.inert = false));
+    button.setAttribute('aria-checked', 'false');
+    running = busy = false;
+  };
+  addEventListener('keydown', escape);
+  // The browser's Back button can change the page underneath.
+  document.addEventListener('astro:before-swap', teardown);
+
+  async function back() {
     if (busy) return;
     busy = true;
-    const path = at();
     out.setAttribute('aria-checked', 'false');
-    await new Promise((done) => setTimeout(done, still.matches ? 0 : 200));
-    fit(body);
-    // The page behind goes to where the window is, so it grows back into the same place.
-    if (path === here()) scrollTo({ top: frame.contentWindow!.scrollY, behavior: 'instant' });
-    await switching('out', () => {
-      el.remove();
-      desktop = null;
-      delete root.dataset.os;
-      behind().forEach((other) => (other.inert = false));
-      button.setAttribute('aria-checked', 'false');
-    });
-    removeEventListener('keydown', escape);
-    removeEventListener('resize', resize);
-    busy = false;
+    await new Promise((done) => setTimeout(done, still.matches ? 0 : 220));
+    // The page window in front is the one that grows back.
+    const last = front(wins.filter((w) => w.frame));
+    if (last) {
+      last.el.removeAttribute('data-max');
+      last.el.style.zIndex = `${++top}`;
+      last.exact = true;
+      lay(last);
+    }
+    const path = last ? pathOf(last) : here();
+    if (path !== here()) {
+      // Another page: its window fills the screen, then the browser goes there.
+      if (!still.matches) {
+        const box = last!.el.getBoundingClientRect();
+        await last!.el.animate(
+          { left: [`${box.left}px`, '0px'], top: [`${box.top}px`, '0px'], width: [`${box.width}px`, '100%'], height: [`${box.height}px`, '100%'] },
+          { duration: 450, easing: 'cubic-bezier(0.65, 0, 0.25, 1)', fill: 'forwards' },
+        ).finished;
+      }
+      location.assign(path);
+      return;
+    }
+    if (last) {
+      // The page behind goes to where the window is, so it grows back into the same place.
+      scrollTo({ top: last.frame!.contentWindow!.scrollY, behavior: 'instant' });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      measure(last.body);
+      last.body.dataset.osLeaving = '';
+    }
+    await switching('out', teardown);
     button.focus({ preventScroll: true });
-    // Another page was opened on the desktop: go there.
-    if (path !== here()) location.assign(path);
-  };
-
-  out.addEventListener('click', () => back());
-  addEventListener('keydown', escape);
-  el.querySelector('.os-dock')!.addEventListener('click', (e) => {
-    const href = (e.target as Element).closest<HTMLElement>('[data-href]')?.dataset.href;
-    if (href && href !== at()) frame.contentWindow!.location.assign(href);
-  });
+  }
   busy = false;
 }
