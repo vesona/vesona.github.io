@@ -109,6 +109,11 @@ void main(){
     const faint = () => scrolled() >= FADE_TO;
     let scrolledAt = 0;
 
+    // In the desktop and phone views the page underneath is out of sight, and only the window in front needs to move.
+    const covered = () => window.frameElement
+      ? !!window.frameElement.closest('.os-window:not([data-front])')
+      : 'os' in document.documentElement.dataset;
+
     const draw = () => {
       gl.uniform2f(r, canvas.width, canvas.height);
       gl.uniform1f(t, time * SPEED);
@@ -119,7 +124,7 @@ void main(){
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       // The margin keeps an ordinary 60 Hz screen at exactly that rate.
-      if (now - last < 1000 / MAX_FPS - 2) return;
+      if (now - last < 1000 / MAX_FPS - 2 || covered()) return;
       // Lower down the page the surface also moves more slowly.
       time += Math.min((now - last) / 1000, 0.1) * (1 - 0.6 * Math.min(scrolled(), 1));
       last = now;
