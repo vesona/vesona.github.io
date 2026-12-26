@@ -8,7 +8,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', classNam
 };
 
 /** The words of the About page, so there is one place to write them. */
-async function about() {
+export async function about() {
   const response = await fetch('/about/');
   if (!response.ok) throw new Error(`${response.status}`);
   const page = new DOMParser().parseFromString(await response.text(), 'text/html');
