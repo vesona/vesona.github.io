@@ -5,7 +5,6 @@ import LabsStart from '../components/labs/LabsStart.astro';
 import LabsCarousel from '../components/labs/LabsCarousel.astro';
 import LabsWhatsNew from '../components/labs/LabsWhatsNew.astro';
 import LabsDemo from '../components/labs/LabsDemo.astro';
-import LabsDesktop from '../components/labs/LabsDesktop.astro';
 import LabsDrive from '../components/labs/LabsDrive.astro';
 import LabsAi from '../components/labs/LabsAi.astro';
 import LabsCapabilities from '../components/labs/LabsCapabilities.astro';
@@ -20,12 +19,11 @@ import HowItsBuilt from '../components/HowItsBuilt.astro';
   <LabsHero />
   <LabsStart />
   <LabsDemo />
-  <LabsDesktop />
+  <LabsCarousel />
   <LabsDrive />
   <LabsWhatsNew />
   <LabsAi />
   <LabsCapabilities />
-  <LabsCarousel />
   <HowItsBuilt
     hardest="Checking that a student truly fixed a server — including catching side effects like overly permissive file modes — without relying on an AI model to grade the answer."
     approach="Every exercise runs deterministic state checks against the simulated Ubuntu server or a registered disposable VMware VM (in isolated systemd-nspawn containers when available)."
