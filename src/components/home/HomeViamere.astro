@@ -3,26 +3,25 @@ import ViamereClip from '../viamere/ViamereClip.astro';
 import { LIVE, PAGE, SOURCE } from '../../data/viamere';
 ---
 
-<section class="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
-  <article class="border-t border-line pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center reveal">
-    <div class="lg:col-span-4 lg:order-last">
-      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-2.5">
-        <h2 class="font-serif text-3xl sm:text-4xl text-ink">
-          <a href={PAGE} class="text-ink hover:text-accent transition-colors no-underline">Viamere</a>
-        </h2>
-        <span class="font-mono text-xs text-muted border border-line px-2 py-0.5 rounded-[2px]">Early build</span>
-      </div>
-      <p class="font-serif text-[1.08rem] text-muted leading-relaxed mb-6">
-        An interactive simulation of a cloud network, drawn as islands in the sea. Switch something off or start a storm, and see what still works and why.
-      </p>
-      <div class="flex flex-wrap items-center gap-3">
-        <a href={LIVE} target="_blank" rel="noopener" class="btn-primary text-sm py-2 px-4">Try it in your browser <span aria-hidden="true">↗</span></a>
-        <a href={PAGE} class="btn-secondary text-sm py-2 px-4">Explore Viamere</a>
-        <a href={SOURCE} target="_blank" rel="noopener noreferrer" class="btn-secondary text-sm py-2 px-4">GitHub ↗</a>
-      </div>
+<!-- Flagship 3: Viamere, across both columns -->
+<article class="lg:col-span-2 mt-4 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center reveal">
+  <div class="lg:col-span-4">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-2.5">
+      <h2 class="font-serif text-3xl sm:text-4xl text-ink">
+        <a href={PAGE} class="text-ink hover:text-accent transition-colors no-underline">Viamere</a>
+      </h2>
+      <span class="font-mono text-xs text-muted border border-line px-2 py-0.5 rounded-[2px]">Early build</span>
     </div>
-    <div class="lg:col-span-8 min-w-0">
-      <ViamereClip name="viamere-star" title="Falling star" text="In Viamere, it stands for the loss of a whole region." label="Recording of Viamere: a bright star falls onto the island city, and a fireball larger than the city grows over the sea." />
+    <p class="font-serif text-[1.08rem] text-muted leading-relaxed mb-6">
+      Learn how a cloud network works by exploring one, drawn as islands in the sea. Follow a request to the database, take short lessons, and switch parts off to see what still works and why. Storms show what attacks and failures do.
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={LIVE} target="_blank" rel="noopener" class="btn-primary text-sm py-2 px-4">Try it in your browser <span aria-hidden="true">↗</span></a>
+      <a href={PAGE} class="btn-secondary text-sm py-2 px-4">Explore Viamere</a>
+      <a href={SOURCE} target="_blank" rel="noopener noreferrer" class="btn-secondary text-sm py-2 px-4">GitHub ↗</a>
     </div>
-  </article>
-</section>
+  </div>
+  <div class="lg:col-span-8 min-w-0">
+    <ViamereClip name="viamere-loop" title="One request on its way" text="The sea wall is a private network, and the gate is its opening to the internet. The light in the cable is the request." label="Recording of Viamere: the camera glides towards the gate in the sea wall and follows a request, a light in a cable, through it to the islands." />
+  </div>
+</article>
