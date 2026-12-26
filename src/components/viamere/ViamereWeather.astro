@@ -1,0 +1,96 @@
+---
+// The ten disasters of 0.1.0. What they stand for and what helps is taken from Viamere's src/disasters. Without
+// JavaScript they are a plain gallery with the answers. With it, one is shown at a time and asks before it tells.
+const disasters = [
+  { id: 'flood', name: 'Flood', is: 'Far more requests than anyone can answer', term: 'A denial of service attack', text: 'The rising water stands for the requests. They come in through the same entrance as real visitors, who no longer get through.', helps: 'A provider with far more capacity, who takes in the flood and passes on what looks like real visitors.' },
+  { id: 'tornado', name: 'Tornado', is: 'An attacker moving from machine to machine', term: 'Lateral movement', text: 'The storm can only follow connections that the network rules allow, so its path shows what those rules leave open.', helps: 'Allowing each system only the connections it needs.' },
+  { id: 'fog', name: 'Dense fog', is: 'Wrong routes or names', term: 'A routing or naming failure', text: 'Every service works, but requests no longer find the way to it. The cause can be an attack or a simple mistake.', helps: 'A second person who approves every change, and a correct copy to go back to.' },
+  { id: 'lightning', name: 'Lightning storm', is: 'Somebody trying password after password', term: 'Repeated sign-in attempts', text: 'The thick bolts at the entrance stand for the attempts. What matters is whether they get as far as the sign-in at all.', helps: 'A second factor, or a sign-in that only a short list of addresses can reach.' },
+  { id: 'eruption', name: 'Volcanic eruption', is: 'A program that makes files unreadable', term: 'Ransomware', text: 'It breaks out on one machine and spreads wherever the network rules let it. The backups decide what can be brought back.', helps: 'Backups that nobody can change, and practice in restoring them.' },
+  { id: 'hurricane', name: 'Hurricane', is: 'A long attack from several directions', term: 'A sustained attack on several fronts', text: 'In the middle there is a calm that is easily mistaken for the end. Whoever stops defending then is not ready for the second half.', helps: 'Deciding beforehand what has to be checked before an attack counts as over.' },
+  { id: 'freeze', name: 'Great freeze', is: 'One shared service that everything needs has failed', term: 'Failure of a shared foundation', text: 'The service for keys and sign-ins fails, and one system after another stops although nothing is damaged.', helps: 'Separate services for each part, so that only the systems that use the failed one stop.' },
+  { id: 'raid', name: 'Warships', is: 'A break-in, step by step', term: 'Attackers who want to steal data', text: 'Shells hit where the network rules allow a connection and are shot down where they refuse it. Planes stand for stolen and guessed passwords, which fly over every wall.', helps: 'Several defenses together. A second factor stops a stolen password, but not a flaw in a program.' },
+  { id: 'star', name: 'Falling star', is: 'Every data center in one part of the world is gone', term: 'Loss of a whole region', text: 'Nothing can be done while it happens. What was set up before decides who answers visitors meanwhile and what comes back.', helps: 'A second region with the data already there, and copies kept outside the first.' },
+  { id: 'singularity', name: 'Singularity', is: 'An AI agent with too many rights deletes everything', term: 'Loss of the whole account', text: 'The agent deletes the backups first, then the data, then everything else. Without a kill switch it goes on to everything the company is connected to, and takes the whole planet.', helps: 'Giving an agent only the rights its task needs, and a kill switch outside its reach.' },
+];
+const options = (i: number) => {
+  const wrong = [disasters[(i + 3) % 10], disasters[(i + 6) % 10]].map((d) => d.is);
+  wrong.splice((i * 2 + 1) % 3, 0, disasters[i].is);
+  return wrong;
+};
+---
+
+<section id="weather" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line" data-weather>
+  <div class="max-w-2xl mb-8">
+    <p class="label text-accent mb-3">Attacks as weather</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-3">What does each storm stand for?</h2>
+    <p class="text-muted leading-relaxed">
+      In Viamere, attacks and failures arrive as disasters over the islands. They are made up, but the network’s rules decide where they can go and what stops them. Pick one and guess.
+    </p>
+  </div>
+
+  <div class="wx-js flex flex-wrap gap-2 mb-5" role="group" aria-label="Pick a disaster">
+    {disasters.map((d, i) => <button type="button" data-pick={d.id} aria-pressed={i ? 'false' : 'true'} class="sw-button">{d.name}</button>)}
+  </div>
+
+  <div class="wx-list">
+    {disasters.map((d, i) => (
+      <article data-disaster={d.id} data-on={i ? undefined : ''} class="wx-card border border-line rounded-[3px] bg-surface overflow-hidden">
+        <img src={`/media/viamere/${d.id}.webp`} width="1280" height="720" loading="lazy" decoding="async" class="wx-img block w-full object-cover bg-[#121411]" alt={`${d.name} in Viamere`} />
+        <div class="p-5 sm:p-6">
+          <h3 class="font-serif text-2xl text-ink mb-3">{d.name}</h3>
+          <div class="wx-js" data-ask>
+            <p class="text-muted mb-3">What is really happening?</p>
+            <div class="flex flex-col items-stretch gap-2">
+              {options(i).map((o) => <button type="button" data-guess={o === d.is ? 'right' : 'wrong'} class="sw-button text-left">{o}</button>)}
+            </div>
+          </div>
+          <div data-tell>
+            <p class="m-0 font-semibold text-accent" data-verdict-line aria-live="polite"></p>
+            <p class="text-ink mb-2"><strong class="font-semibold">{d.term}.</strong> {d.text}</p>
+            <p class="text-muted m-0"><strong class="font-semibold text-ink">What helps:</strong> {d.helps}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .wx-list { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .wx-img { aspect-ratio: 16 / 9; }
+  @media (scripting: none) { .wx-js { display: none; } }
+  @media (scripting: enabled) {
+    .wx-list { display: block; }
+    .wx-card:not([data-on]) { display: none; }
+    .wx-card:not([data-told]) [data-tell], .wx-card[data-told] [data-ask] { display: none; }
+    @media (min-width: 1024px) {
+      .wx-card { display: grid; grid-template-columns: 7fr 5fr; min-height: 24rem; }
+      .wx-img { aspect-ratio: auto; height: 100%; }
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-weather]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-disaster]')];
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    picks.forEach((b) =>
+      b.addEventListener('click', () => {
+        picks.forEach((p) => p.setAttribute('aria-pressed', String(p === b)));
+        cards.forEach((c) => c.toggleAttribute('data-on', c.dataset.disaster === b.dataset.pick));
+      }),
+    );
+    cards.forEach((card) =>
+      card.querySelectorAll<HTMLButtonElement>('[data-guess]').forEach((b) =>
+        b.addEventListener('click', () => {
+          card.dataset.told = '';
+          card.querySelector('[data-verdict-line]')!.textContent = b.dataset.guess === 'right' ? 'Right.' : `Not this time. You said: ${b.textContent!.toLowerCase()}.`;
+        }),
+      ),
+    );
+  });
+</script>

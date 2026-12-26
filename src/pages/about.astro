@@ -37,6 +37,14 @@ const path = [
     shows: 'Local-first app design, VMs and containers, and grading from the state of the machine.',
     video: true,
   },
+  {
+    name: 'Viamere',
+    href: '/projects/viamere',
+    when: 'Today',
+    text: 'An interactive simulation of a cloud network, drawn as islands in the sea. It shows what still works when something fails, and which rule decided it.',
+    shows: 'Directing AI agents on a large project, and teaching cloud networking through simulation.',
+    viamere: true,
+  },
 ];
 
 const certs = [
@@ -82,7 +90,7 @@ const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text
       I write some projects by hand and direct AI agents on others. I think both skills matter now.
     </p>
     <p class="text-muted leading-relaxed max-w-2xl mb-12">
-      I build tools that solve problems I run into. SentinelFIM and the Vyko language are hand-crafted, and so is most of the engine code in the Vyko SDK, where I later used GitHub Copilot to help rework the design and some of the code. For Veyra and Veyra Labs, the agents did the building and I set the design and direction. I'm also learning C++ and systems programming, and I'm considering a master's in computer science in 2027.
+      I build tools that solve problems I run into. SentinelFIM and the Vyko language are hand-crafted, and so is most of the engine code in the Vyko SDK, where I later used GitHub Copilot to help rework the design and some of the code. For Veyra and Veyra Labs, the agents did the building and I set the design and direction. Viamere was made the same way: the ideas and the direction are mine, and AI agents wrote the code. I'm also learning C++ and systems programming, and I'm considering a master's in computer science in 2027.
     </p>
 
     <ol class="list-none p-0 m-0">
@@ -119,6 +127,7 @@ const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text
                 </div>
               )}
               {step.video && <LabVideo title="Veyra Labs — a real repair" />}
+              {step.viamere && <LabVideo wide name="viamere-loop" title="Viamere — one request on its way" label="Recording of Viamere: the camera glides towards the gate in the sea wall and follows a request through a cable to a server." />}
             </div>
           </div>
         </li>

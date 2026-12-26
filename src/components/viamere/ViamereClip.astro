@@ -1,0 +1,77 @@
+---
+// A short silent loop of a disaster, for everyone who does not play the film. It loads when it comes near the screen and
+// plays while it can be seen. With reduced motion or data saving the still stays, and nothing is loaded before "Play".
+interface Props {
+  /** File name in /media, without the extension. */
+  name: string;
+  title: string;
+  text: string;
+  label: string;
+}
+const { name, title, text, label } = Astro.props;
+---
+
+<figure class="m-0" data-clip>
+  <video class="w-full h-auto block aspect-video bg-[#121411] border border-line rounded-[3px]" width="1280" height="720" muted loop playsinline preload="none" disablepictureinpicture
+    data-poster={`/media/${name}.webp`} data-src={`/media/${name}.mp4`} aria-label={label}></video>
+  <noscript><img class="w-full h-auto block aspect-video" width="1280" height="720" loading="lazy" src={`/media/${name}.webp`} alt={label} /></noscript>
+  <figcaption class="flex items-baseline justify-between gap-4 text-sm text-muted mt-2.5">
+    <span><strong class="font-semibold text-ink">{title}.</strong> {text}</span>
+    <button type="button" data-hold aria-label={`Play: ${title}`} class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer shrink-0">Play</button>
+  </figcaption>
+</figure>
+
+<style>
+  @media (scripting: none) {
+    video, button { display: none; }
+  }
+</style>
+
+<script>
+  let observers: IntersectionObserver[] = [];
+  document.addEventListener('astro:before-swap', () => {
+    observers.forEach((o) => o.disconnect());
+    observers = [];
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = (video: HTMLVideoElement) => {
+      if (!video.src) video.src = video.dataset.src!;
+      video.play().catch(() => {});
+    };
+    const near = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const video = e.target as HTMLVideoElement;
+      video.poster = video.dataset.poster!;
+      near.unobserve(video);
+    }), { rootMargin: '400px' });
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const video = e.target as HTMLVideoElement;
+      if (!e.isIntersecting) video.pause();
+      else if (video.dataset.wanted === 'yes' || (!still && video.dataset.wanted !== 'no')) start(video);
+    }), { threshold: 0.3 });
+    observers = [near, seen];
+
+    document.querySelectorAll<HTMLElement>('[data-clip]').forEach((clip) => {
+      const video = clip.querySelector('video')!;
+      const hold = clip.querySelector<HTMLButtonElement>('[data-hold]')!;
+      const name = hold.getAttribute('aria-label')!.replace(/^\w+: /, '');
+      video.muted = true;
+      const say = () => {
+        hold.textContent = video.paused ? 'Play' : 'Pause';
+        hold.setAttribute('aria-label', `${hold.textContent}: ${name}`);
+      };
+      video.addEventListener('play', say);
+      video.addEventListener('pause', say);
+      hold.addEventListener('click', () => {
+        video.dataset.wanted = video.paused ? 'yes' : 'no';
+        if (video.paused) start(video);
+        else video.pause();
+      });
+      near.observe(video);
+      seen.observe(video);
+    });
+  });
+</script>
