@@ -10,9 +10,8 @@ const { currentPath } = Astro.props;
 const navItems = [
   { href: '/veyra-labs', label: 'Veyra Labs', match: currentPath.startsWith('/veyra-labs') },
   { href: '/vyko-lang', label: 'Vyko Lang', match: currentPath.startsWith('/vyko-lang') },
-  { href: '/veyra', label: 'Veyra', match: currentPath === '/veyra' || currentPath === '/veyra/' },
-  { href: '/vyko-sdk', label: 'Vyko SDK', match: currentPath.startsWith('/vyko-sdk') },
-  { href: '/projects', label: 'Projects', match: currentPath.startsWith('/projects') || currentPath.startsWith('/sentinelfim') || currentPath.startsWith('/outline') },
+  // Projects stays marked on the pages that are reached through it.
+  { href: '/projects', label: 'Projects', match: ['/projects', '/veyra/', '/vyko-sdk/', '/sentinelfim/', '/outline/'].some((page) => `${currentPath.replace(/\/$/, '')}/`.startsWith(page)) },
   { href: '/about', label: 'About', match: currentPath.startsWith('/about') },
 ];
 ---
