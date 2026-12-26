@@ -66,6 +66,17 @@ const { menu = false } = Astro.props;
 <script>
   const wide = () => matchMedia('(min-width: 1024px) and (min-height: 520px)').matches;
   const load = () => (wide() ? import('../../scripts/os').then((os) => os.openDesktop) : import('../../scripts/os-phone').then((os) => os.openPhone));
+  // The first press of a controller's button turns it on, on any page or view. Until then, this listener is all there is.
+  const controller = () => {
+    let off = false;
+    try { off = localStorage.getItem('vylera-pad') === 'off'; } catch {}
+    if (!off) import('../../scripts/os-pad').then((m) => m.pad());
+  };
+  // Pages framed by the desktop and the phone are driven by the page around them.
+  if (!window.frameElement) {
+    addEventListener('gamepadconnected', controller, { once: true });
+    if (navigator.getGamepads?.().some((c) => c)) controller();
+  }
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-os-switch]:not([data-bound])').forEach((button) => {
       // The desktop's and the phone's own switches are bound by them.

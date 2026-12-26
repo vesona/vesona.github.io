@@ -136,6 +136,7 @@ export async function openPhone(button: HTMLElement) {
   function build(app: App): Open {
     const el = document.createElement('div');
     el.className = 'vy-app';
+    el.dataset.id = app.id;
     el.setAttribute('role', 'group');
     el.dataset.kind = app.id === 'term' ? 'term' : app.id === 'web' ? 'web' : 'native';
     el.tabIndex = -1;
@@ -219,6 +220,7 @@ export async function openPhone(button: HTMLElement) {
   let homing = false;
   let wantRecents = false;
   let leaving = false;
+  let wantApp = '';
   const openApp = (id: string) => {
     history.pushState(null, '');
     show(id);
@@ -308,6 +310,11 @@ export async function openPhone(button: HTMLElement) {
     if (homing || open.pages.length === 1) {
       homing = false;
       dismiss();
+      if (wantApp) {
+        const id = wantApp;
+        wantApp = '';
+        openApp(id);
+      }
       if (wantRecents) {
         wantRecents = false;
         history.pushState(null, '');
@@ -382,6 +389,21 @@ export async function openPhone(button: HTMLElement) {
     if (!swiped) return void (open && (open.el.style.transform = ''));
     if (up > 70 && held > 300) toRecents();
     else goHome();
+  });
+
+  // A controller's shoulder buttons step through the open apps, in the order they were opened.
+  phone.addEventListener('vy-cycle', (e) => {
+    if ('locked' in phone.dataset) return;
+    const ids = [...screen.querySelectorAll<HTMLElement>('.vy-app')].map((el) => el.dataset.id!);
+    if (!ids.length || switcher) return;
+    const by = (e as CustomEvent<number>).detail;
+    const at = open ? ids.indexOf(open.app.id) : by > 0 ? -1 : 0;
+    const id = ids[(at + by + ids.length) % ids.length];
+    if (!open) openApp(id);
+    else if (id !== open.app.id) {
+      wantApp = id;
+      goHome();
+    }
   });
 
   phone.addEventListener('click', (e) => {

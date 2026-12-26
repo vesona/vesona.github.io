@@ -325,6 +325,7 @@ export async function openDesktop(button: HTMLButtonElement) {
 
   // The first window is laid out and filled out of sight, so the page is there when it arrives.
   document.body.append(desk);
+  import('./os-pad').then((m) => m.pad(desk)).catch(() => {});
   const scrolled = scrollY;
   const first = open(here(), true);
   await new Promise<void>((done) => first.frame!.addEventListener('load', () => done(), { once: true }));
