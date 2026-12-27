@@ -19,7 +19,7 @@ interface Result {
   approaches: { how: string; when: string }[];
 }
 
-const download = 'https://github.com/vylera/veyra-labs/releases/tag/v0.6.0';
+const download = 'https://github.com/vylera/veyra-labs/releases';
 let engine: Promise<Engine> | undefined;
 
 // Whoever is showing the page now, so a download started before leaving still reports to it.
