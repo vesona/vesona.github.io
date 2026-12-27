@@ -8,6 +8,7 @@ export const here = () => trim(location.pathname);
 
 /** Runs a change as an animated switch, or at once where the browser can't animate it or motion is turned off. */
 export async function switching(way: 'in' | 'out', change: () => void) {
+  document.dispatchEvent(new Event('os-switching'));
   if (!document.startViewTransition || still.matches) return change();
   root.dataset.osGoing = way;
   try {

@@ -813,6 +813,9 @@ export function pad(desktop?: HTMLElement) {
     });
 
     addEventListener('gamepadconnected', start);
+    // Switching the view, however it is done.
+    document.addEventListener('os-switching', restPointer);
+    document.addEventListener('click', (e) => (e.target as Element).closest?.('[data-os-switch], [data-out]') && restPointer(), true);
     // Esc closes an open picture, and only that.
     addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !viewer) return;
