@@ -309,6 +309,8 @@ export function hear(doc: Document) {
   const video = (event: Event) => ((event.target as Element).tagName === 'VIDEO' ? (event.target as HTMLVideoElement) : undefined);
   const videoHeard = (event: Event) => {
     const heard = video(event);
+    // Turning a film's sound off gives the music back, while the film runs on in silence.
+    if (heard && event.type === 'volumechange' && !audible(heard)) comeBack();
     if (!heard || !audible(heard) || !on) return;
     turnOff();
     held = true;
