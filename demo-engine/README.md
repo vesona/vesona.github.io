@@ -1,6 +1,6 @@
 # The terminal demo's engine
 
-The simulated server on the Veyra Labs page is the app's own, compiled to WebAssembly. Nothing here copies the app:
+The simulated server on the demo page (`/veyra-labs/try`) is the app's own, compiled to WebAssembly. Nothing here copies the app:
 the build takes its source from a Veyra Labs checkout.
 
 ```powershell

@@ -1,9 +1,10 @@
-// Drives the demo section: loads the engine on the first Start, then passes keys to it and shows what it says.
+// Drives the demo page: loads the engine, then passes keys to it and shows what it says.
 import '@xterm/xterm/css/xterm.css';
 import type { Terminal } from '@xterm/xterm';
-import { fullScreen } from './fullscreen';
-import { bringIntoView } from './inview';
 import { RELEASE } from '../data/site';
+
+// Which of the engine's problems the page offers.
+const PROBLEM = 'share-new-starter';
 
 interface Engine {
   Start(id: string, seed: number, columns: number, rows: number): string;
@@ -22,7 +23,6 @@ interface Result {
 
 let engine: Promise<Engine> | undefined;
 
-// Whoever is showing the page now, so a download started before leaving still reports to it.
 let report = (_bytes: number) => {};
 let received = 0;
 // Set when a file cannot be had. Others may still be arriving, and must not write over the message.
@@ -57,7 +57,7 @@ async function fetched(at: string, integrity: string, failed: (why: unknown) => 
   }
 }
 
-// The runtime can be created only once per visit, however often the page is shown.
+// The runtime can be created only once per visit.
 function load(progress: (bytes: number) => void): Promise<Engine> {
   report = progress;
   engine ??= (async () => {
@@ -93,16 +93,12 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', 
 function bind(root: HTMLElement) {
   const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const [intro, lab, result, hints, screen, status] = ['intro', 'lab', 'result', 'hints', 'terminal', 'status'].map((n) => $(`[data-${n}]`));
-  const start = $<HTMLButtonElement>('[data-start]');
   const hint = $<HTMLButtonElement>('[data-hint]');
   const input = $<HTMLInputElement>('[data-input]');
-  const solo = root.hasAttribute('data-solo');
-  const choices = [...root.querySelectorAll<HTMLInputElement>('[name="demo-problem"]')];
   let server: Engine | undefined;
   let ladder = 0;
   let busy = false;
   let terminal: Terminal | undefined;
-  let resized: ResizeObserver | undefined;
 
   const send = (data: string) => {
     if (!server || !terminal) return;
@@ -124,7 +120,6 @@ function bind(root: HTMLElement) {
     const fit = new FitAddon();
     made.loadAddon(fit);
     await document.fonts.load("13px 'JetBrains Mono Variable'").catch(() => {});
-    if (!root.isConnected) return made.dispose();
     made.open(screen);
     fit.fit();
     // Shift+Tab is left to the browser, so the terminal never traps the keyboard.
@@ -133,24 +128,21 @@ function bind(root: HTMLElement) {
     made.onResize(({ cols, rows }) => server && made.write(server.Resize(cols, rows)));
     // On touch screens the field below types; tapping the terminal should not open a second keyboard.
     if (window.matchMedia('(pointer: coarse)').matches && made.textarea) made.textarea.inputMode = 'none';
-    resized = new ResizeObserver(() => screen.clientWidth && fit.fit());
-    resized.observe(screen);
+    new ResizeObserver(() => screen.clientWidth && fit.fit()).observe(screen);
     terminal = made;
   }
 
   async function begin() {
     if (busy) return;
-    const id = choices.find((c) => c.checked)!.value;
-    const first = lab.hidden;
     busy = true;
     // The terminal's own code is fetched beside the server, not after it.
     const terminalCode = Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit')]);
     terminalCode.catch(() => {});
-    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
+    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-cover], [data-restart], [data-hint], [data-submit]'))
       control.disabled = true;
     const size = `Loading the server (${root.dataset.download} MB)…`;
     status.textContent = server ? '' : size;
-    // The row above is out of sight at full screen, so the cover says it too.
+    // The cover says it too, where the visitor is looking.
     const say = $('[data-say]');
     if (!server) say.textContent = size;
     try {
@@ -158,13 +150,11 @@ function bind(root: HTMLElement) {
         const part = Math.round((100 * bytes) / Number(root.dataset.unpacked));
         status.textContent = say.textContent = part < 100 ? `${size} ${part}%` : 'Starting the server…';
       });
-      if (!root.isConnected) return;
       intro.hidden = true;
       lab.hidden = false;
-      start.textContent = 'Start over';
       await openTerminal();
-      if (!root.isConnected || !terminal) return;
-      const problem = JSON.parse(server.Start(id, Math.floor(Math.random() * 1_000_000), terminal!.cols, terminal!.rows)) as Problem;
+      if (!terminal) return;
+      const problem = JSON.parse(server.Start(PROBLEM, Math.floor(Math.random() * 1_000_000), terminal!.cols, terminal!.rows)) as Problem;
       ladder = problem.hints;
       $('[data-title]').textContent = problem.title;
       // The app has a box for the explanation. The demo does not, so it does not ask for one.
@@ -175,21 +165,17 @@ function bind(root: HTMLElement) {
       terminal!.reset();
       send('');
       if (!window.matchMedia('(pointer: coarse)').matches) terminal!.focus();
-      else if (first && !solo) $('[data-title]').focus({ preventScroll: true });
       status.textContent = '';
-      // The ticket and the terminal start below the picker, often out of sight.
-      if (first && !solo && !$('[data-box]').hasAttribute('data-filled')) bringIntoView(lab);
     } catch (error) {
       console.error(error);
       intro.hidden = false;
       lab.hidden = true;
-      start.textContent = 'Start the server';
       status.textContent = 'The demo could not be started. Reload the page to try again, or download the app.';
     } finally {
       busy = false;
       say.textContent = 'Start the server';
-    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
-      control.disabled = false;
+      for (const control of root.querySelectorAll<HTMLButtonElement>('[data-cover], [data-restart], [data-hint], [data-submit]'))
+        control.disabled = false;
     }
   }
 
@@ -235,21 +221,7 @@ function bind(root: HTMLElement) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     more.append(link);
-    const current = choices.findIndex((c) => c.checked);
-    if (r.card.resolved && current < choices.length - 1) {
-      const next = element('button', 'btn-secondary cursor-pointer', 'Try the next problem');
-      next.type = 'button';
-      next.addEventListener('click', async () => {
-        choices[current + 1].checked = true;
-        await begin();
-        lab.scrollIntoView();
-      });
-      more.append(next);
-    }
-    const extra = solo
-      ? 'The app has many more problems, lessons, and places you can walk into.'
-      : 'More problems, a written explanation of your fix, real virtual machines and optional local AI.';
-    more.append(element('span', 'text-sm text-muted', extra));
+    more.append(element('span', 'text-sm text-muted', 'The app has many more problems, lessons, and places you can walk into.'));
     result.append(more);
     heading.focus({ preventScroll: true });
     result.scrollIntoView({ block: 'nearest' });
@@ -257,24 +229,13 @@ function bind(root: HTMLElement) {
 
   // Without WebAssembly the download would end at 100% and nothing would happen.
   if (typeof WebAssembly !== 'object') {
-    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-full]')) button.hidden = true;
-    for (const choice of choices) choice.disabled = true;
+    intro.hidden = true;
     status.textContent = 'This browser cannot run the server. It needs WebAssembly.';
     return;
   }
 
-  start.addEventListener('click', begin);
   intro.addEventListener('click', begin);
-  fullScreen($('[data-box]'), root.querySelectorAll<HTMLButtonElement>('[data-full]'));
-  // Full screen above the picture starts the server too.
-  $('[data-full][data-row]').addEventListener('click', () => {
-    if (lab.hidden) begin();
-  });
   $('[data-restart]').addEventListener('click', begin);
-  for (const choice of choices)
-    choice.addEventListener('change', () => {
-      if (!lab.hidden) begin();
-    });
   hint.addEventListener('click', () => {
     const text = server?.Hint();
     if (text) hints.append(element('li', '', text));
@@ -300,22 +261,8 @@ function bind(root: HTMLElement) {
 
   // A visitor who asked the browser to save data presses Start instead.
   const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
-  if (solo && !connection?.saveData) begin();
-
-  document.addEventListener('astro:before-swap', () => {
-    resized?.disconnect();
-    terminal?.dispose();
-    terminal = undefined;
-  }, { once: true });
+  if (!connection?.saveData) begin();
 }
 
-function setUp() {
-  const root = document.querySelector<HTMLElement>('[data-demo]');
-  if (!root || root.dataset.bound) return;
-  root.dataset.bound = '1';
-  bind(root);
-}
-
-// Pages with the site's router say when they are shown. The demo page has no router, so it starts at once.
-if (document.querySelector('meta[name="astro-view-transitions-enabled"]')) document.addEventListener('astro:page-load', setUp);
-else setUp();
+const root = document.querySelector<HTMLElement>('[data-demo]');
+if (root) bind(root);
