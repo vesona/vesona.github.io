@@ -19,6 +19,6 @@ export async function switching(way: 'in' | 'out', change: () => void) {
 }
 
 export function setTheme(theme: 'light' | 'dark', frames: (HTMLIFrameElement | undefined)[]) {
-  try { localStorage.setItem('vylera-theme', theme); } catch {}
+  try { localStorage.setItem('vesona-theme', theme); } catch {}
   [document, ...frames.map((f) => f?.contentDocument)].forEach((d) => d?.documentElement.setAttribute('data-theme', theme));
 }

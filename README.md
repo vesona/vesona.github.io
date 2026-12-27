@@ -1,4 +1,4 @@
-# vylera.github.io
+# vesona.dev
 
 ## Music
 
@@ -7,7 +7,7 @@ under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may reuse t
 link to the license and say what you changed. Credit them as named under
 [Music in the Veyra Labs notices](https://github.com/vylera/veyra-labs/blob/main/THIRD-PARTY-NOTICES.md#music).
 
-The film of Viamere, `public/media/viamere-promo.mp4`, uses two pieces. *Open Water* by Vylera was made with Stable Audio and is
+The film of Viamere, `public/media/viamere-promo.mp4`, uses two pieces. *Open Water* by Vesona was made with Stable Audio and is
 under CC BY 4.0. The other was **made with ElevenMusic** and is not offered for reuse: ElevenMusic's own terms apply, and those
 words have to stand beside the film.
 

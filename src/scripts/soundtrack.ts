@@ -3,7 +3,7 @@
 // Each file is matched to the promo video's loudness, so the middle of the slider (gain 1) sounds like the video at full volume.
 // Played in this order, then round again. The third take is the calmest, so it starts.
 const TRACKS = [3, 1, 2, 4].map((n) => `/media/music/track-${n}.m4a`);
-const VOLUME_KEY = 'vylera-volume';
+const VOLUME_KEY = 'vesona-volume';
 const FADE = 3; // crossfade between tracks, seconds
 const PRELOAD = 12; // the next track is fetched this long before the current one ends
 
@@ -276,7 +276,7 @@ export const music = {
 };
 
 function show() {
-  document.dispatchEvent(new Event('vylera-music'));
+  document.dispatchEvent(new Event('vesona-music'));
   const toggle = find<HTMLButtonElement>('[data-sound-toggle]');
   if (!toggle) return;
   toggle.hidden = false;

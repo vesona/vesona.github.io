@@ -69,7 +69,7 @@ const { menu = false } = Astro.props;
   // The first press of a controller's button turns it on, on any page or view. Until then, this listener is all there is.
   const controller = () => {
     let off = false;
-    try { off = localStorage.getItem('vylera-pad') === 'off'; } catch {}
+    try { off = localStorage.getItem('vesona-pad') === 'off'; } catch {}
     if (!off) import('../../scripts/os-pad').then((m) => m.pad());
   };
   // Pages framed by the desktop and the phone are driven by the page around them.

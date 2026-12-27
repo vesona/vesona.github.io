@@ -3,6 +3,7 @@ import '@xterm/xterm/css/xterm.css';
 import type { Terminal } from '@xterm/xterm';
 import { fullScreen } from './fullscreen';
 import { bringIntoView } from './inview';
+import { RELEASE } from '../data/site';
 
 interface Engine {
   Start(id: string, seed: number, columns: number, rows: number): string;
@@ -19,7 +20,6 @@ interface Result {
   approaches: { how: string; when: string }[];
 }
 
-const download = 'https://github.com/vylera/veyra-labs/releases/tag/v0.6.0';
 let engine: Promise<Engine> | undefined;
 
 // Whoever is showing the page now, so a download started before leaving still reports to it.
@@ -147,7 +147,7 @@ function bind(root: HTMLElement) {
     terminalCode.catch(() => {});
     for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
       control.disabled = true;
-    const size = `Loading the server (${root.dataset.download} MB)…`;
+    const size = `Loading the server (${root.dataset.RELEASE} MB)…`;
     status.textContent = server ? '' : size;
     // The row above is out of sight at full screen, so the cover says it too.
     const say = $('[data-say]');
@@ -229,7 +229,7 @@ function bind(root: HTMLElement) {
 
     const more = element('div', 'flex flex-wrap items-center gap-3 mt-5 pt-4 border-t border-line');
     const link = element('a', 'btn-primary', 'Get the full app, free ↗');
-    link.href = download;
+    link.href = RELEASE;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     more.append(link);

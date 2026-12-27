@@ -1,4 +1,5 @@
 ---
+import { GITHUB } from '../data/site';
 import Logo from './Logo.astro';
 ---
 
@@ -6,7 +7,7 @@ import Logo from './Logo.astro';
   <div class="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-muted">
     <div class="flex items-center gap-3">
       <Logo class="w-5 h-[18px]" />
-      <span class="font-serif font-semibold text-ink">Vylera</span>
+      <span class="font-serif font-semibold text-ink">Vesona</span>
       <span class="text-line">|</span>
       <span>The V Suite. Open-source technical projects.</span>
     </div>
@@ -16,7 +17,7 @@ import Logo from './Logo.astro';
       <a href="/veyra" class="hover:text-ink transition-colors no-underline">Veyra</a>
       <a href="/vyko-sdk" class="hover:text-ink transition-colors no-underline">Vyko SDK</a>
       <a href="/vyko-lang" class="hover:text-ink transition-colors no-underline">Vyko Lang</a>
-      <a href="https://github.com/vylera" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors no-underline">GitHub</a>
+      <a href={GITHUB} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors no-underline">GitHub</a>
       <a href="https://www.linkedin.com/in/brian-ashman-jr/" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors no-underline">LinkedIn</a>
     </div>
   </div>

@@ -1,4 +1,5 @@
 ---
+import { GITHUB } from '../data/site';
 import Logo from './Logo.astro';
 import SoundToggle from './SoundToggle.astro';
 import OsSwitch from './os/OsSwitch.astro';
@@ -22,7 +23,7 @@ const navItems = [
   <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
     <a href="/" class="flex items-center gap-2.5 text-ink no-underline shrink-0">
       <Logo class="header-mark w-6 h-[21px]" />
-      <span class="font-serif text-lg font-semibold tracking-tight leading-none">Vylera</span>
+      <span class="font-serif text-lg font-semibold tracking-tight leading-none">Vesona</span>
       <span class="hidden lg:inline label border-l border-line pl-2.5">V Suite</span>
     </a>
 
@@ -42,7 +43,7 @@ const navItems = [
         </a>
       ))}
       <a
-        href="https://github.com/vylera"
+        href={GITHUB}
         class="text-sm text-muted hover:text-ink transition-colors no-underline whitespace-nowrap"
         target="_blank"
         rel="noopener noreferrer"
@@ -111,7 +112,7 @@ const navItems = [
       </a>
     ))}
     <a
-      href="https://github.com/vylera"
+      href={GITHUB}
       target="_blank"
       rel="noopener noreferrer"
       class="block py-2 text-sm no-underline border-l-2 border-transparent pl-3 text-muted hover:text-ink"
@@ -150,7 +151,7 @@ const navItems = [
           root.setAttribute('data-theme', next);
           if (window.applyLabCursor) window.applyLabCursor();
         };
-        try { localStorage.setItem('vylera-theme', next); } catch (e) {}
+        try { localStorage.setItem('vesona-theme', next); } catch (e) {}
         // The two themes fade into each other where the browser can do it.
         if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(apply);
         else apply();

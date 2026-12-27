@@ -1,7 +1,7 @@
 // Quiet sound effects for the desktop, made in code so there is nothing to download. The recipes are cut down from
 // Veyra Labs (web/src/places/madeSounds.js): a light switch, a drawer and keys. Music is separate and stays off.
 
-const KEY = 'vylera-effects';
+const KEY = 'vesona-effects';
 export let muted = false;
 try { muted = localStorage.getItem(KEY) === 'off'; } catch {}
 

@@ -1,4 +1,5 @@
 ---
+import { GITHUB, GITHUB_ORG, RELEASE } from '../../data/site';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
@@ -56,7 +57,7 @@
 
       <div class="flex flex-wrap items-center gap-3 pt-2">
         <a
-          href="https://github.com/vylera/veyra-labs/releases/tag/v0.6.0"
+          href={RELEASE}
           target="_blank"
           rel="noopener noreferrer"
           class="btn-primary"
@@ -65,12 +66,12 @@
           <span aria-hidden="true">↗</span>
         </a>
         <a
-          href="https://github.com/vylera/veyra-labs"
+          href={`${GITHUB}/veyra-labs`}
           target="_blank"
           rel="noopener noreferrer"
           class="btn-secondary"
         >
-          github.com/vylera/veyra-labs
+          github.com/{GITHUB_ORG}/veyra-labs
         </a>
       </div>
     </div>

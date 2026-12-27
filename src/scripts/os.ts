@@ -73,7 +73,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     <p id="os-about" class="os-unseen">The pages of this site open in windows. Open them from the Apps bar. Escape, or the Desktop view switch, goes back to the normal site.</p>
     <p class="os-unseen" role="status" data-said></p>
     <div class="os-bar">
-      <b>vylera</b><time></time>
+      <b>vesona</b><time></time>
       <button type="button" role="switch" aria-checked="true" data-out class="os-switch"><span class="os-track" aria-hidden="true"><span class="os-knob"></span></span><span>Desktop view</span></button>
     </div>
     <nav class="os-dock" aria-label="Apps">${apps.map(([name, app, color, draw], i) =>

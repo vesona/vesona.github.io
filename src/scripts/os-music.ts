@@ -16,13 +16,13 @@ export function musicControls() {
   next.onclick = () => music.next();
   volume.oninput = () => music.setVolume(volume.valueAsNumber);
   const show = () => {
-    if (!el.isConnected) return document.removeEventListener('vylera-music', show);
+    if (!el.isConnected) return document.removeEventListener('vesona-music', show);
     play.textContent = music.on ? 'Pause music' : 'Play music';
     // Next and the volume appear once it plays, as in the site's header.
     next.hidden = volume.hidden = !music.on;
     volume.value = String(music.volume);
   };
-  document.addEventListener('vylera-music', show);
+  document.addEventListener('vesona-music', show);
   queueMicrotask(show);
   return el;
 }

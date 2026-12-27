@@ -57,10 +57,10 @@ const LEFT_STICK_Y = 1;
 const RIGHT_STICK_Y = 3;
 
 // What is remembered between visits.
-const SPEED_KEY = 'vylera-pointer-speed';
-const USE_KEY = 'vylera-pad';
+const SPEED_KEY = 'vesona-pointer-speed';
+const USE_KEY = 'vesona-pad';
 // Set once the hint about controllers has been shown.
-const HINT_KEY = 'vylera-pad-hint'; // 'off' once turned off
+const HINT_KEY = 'vesona-pad-hint'; // 'off' once turned off
 
 const PRESSABLE = 'button, a, input, summary, label, video';
 // What the D-pad can highlight.

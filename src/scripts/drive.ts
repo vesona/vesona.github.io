@@ -2,6 +2,7 @@
 import type { State } from '../showcase/driveScene';
 import { fullScreen } from './fullscreen';
 import { bringIntoView } from './inview';
+import { RELEASE } from '../data/site';
 
 const WORDS: Record<string, string> = { ok: 'working', failed: 'red light', busy: 'rebuilding', empty: 'empty', out: 'pulled out' };
 
@@ -33,7 +34,7 @@ function bind(root: HTMLElement) {
     // The job is done: say where the rest of it is.
     if (state.rebuilt === 100 && state.health === 'healthy' && !note.querySelector('a')) {
       const link = document.createElement('a');
-      link.href = 'https://github.com/vylera/veyra-labs/releases/tag/v0.6.0';
+      link.href = RELEASE;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.className = 'underline underline-offset-2 text-ink';

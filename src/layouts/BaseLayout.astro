@@ -38,7 +38,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
       (function () {
         try {
           if (window.frameElement && window.frameElement.hasAttribute('data-os-window')) document.documentElement.setAttribute('data-in-window', '');
-          var saved = localStorage.getItem('vylera-theme');
+          var saved = localStorage.getItem('vesona-theme');
           if (saved === 'light' || saved === 'dark') {
             document.documentElement.setAttribute('data-theme', saved);
           } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -101,7 +101,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
       document.addEventListener('astro:after-swap', function () {
         try {
           if (window.frameElement && window.frameElement.hasAttribute('data-os-window')) document.documentElement.setAttribute('data-in-window', '');
-          var saved = localStorage.getItem('vylera-theme');
+          var saved = localStorage.getItem('vesona-theme');
           var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
           document.documentElement.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : light ? 'light' : 'dark');
         } catch (e) {}

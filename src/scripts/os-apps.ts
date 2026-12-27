@@ -70,7 +70,7 @@ export function terminal(body: HTMLElement, desk: Desk) {
   const input = make('input');
   Object.assign(input, { autocomplete: 'off', spellcheck: false });
   input.setAttribute('aria-label', 'Command');
-  form.append(make('span', 'visitor@vylera:~$'), input);
+  form.append(make('span', 'visitor@vesona:~$'), input);
   screen.append(lines, form);
   body.append(screen);
 
@@ -104,7 +104,7 @@ export function terminal(body: HTMLElement, desk: Desk) {
     e.preventDefault();
     const typed = input.value.trim();
     input.value = '';
-    say(`visitor@vylera:~$ ${typed}`);
+    say(`visitor@vesona:~$ ${typed}`);
     if (typed) at = history.push(typed);
     const [name, ...rest] = typed.split(/\s+/);
     if (Object.hasOwn(commands, name)) commands[name](rest.join(' '));
