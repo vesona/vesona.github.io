@@ -147,7 +147,7 @@ function bind(root: HTMLElement) {
     terminalCode.catch(() => {});
     for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
       control.disabled = true;
-    const size = `Loading the server (${root.dataset.RELEASE} MB)…`;
+    const size = `Loading the server (${root.dataset.download} MB)…`;
     status.textContent = server ? '' : size;
     // The row above is out of sight at full screen, so the cover says it too.
     const say = $('[data-say]');
