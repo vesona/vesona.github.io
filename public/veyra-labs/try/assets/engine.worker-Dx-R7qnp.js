@@ -1,0 +1,3 @@
+async function e(e){let{dotnet:t}=await import(
+/* @vite-ignore */
+`${e}dotnet.js`),n=await t.create(),r=(await n.getAssemblyExports(n.getConfig().mainAssemblyName)).VeyraLabs.Web.Server;return r.Start(),r}let t;onmessage=async({data:n})=>{if(n.engine)t=e(n.engine),t.then(()=>postMessage({ready:!0}),e=>postMessage({failed:String(e)}));else try{let e=await t,r=await e[n.call](...n.args);postMessage({id:n.id,answer:r,printed:e.Printed()})}catch(e){postMessage({id:n.id,error:String(e)})}};

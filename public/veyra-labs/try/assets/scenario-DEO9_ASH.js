@@ -1,0 +1,1 @@
+var e=(e,t)=>e.tasks.map(e=>({name:e.name,...e.check(t)}));export{e as t};

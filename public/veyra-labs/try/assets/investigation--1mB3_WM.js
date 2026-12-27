@@ -1,0 +1,1 @@
+var e=e=>e.slice(5,19).replace(`T`,` `);export{e as t};
