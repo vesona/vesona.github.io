@@ -96,6 +96,7 @@ function bind(root: HTMLElement) {
   const start = $<HTMLButtonElement>('[data-start]');
   const hint = $<HTMLButtonElement>('[data-hint]');
   const input = $<HTMLInputElement>('[data-input]');
+  const solo = root.hasAttribute('data-solo');
   const choices = [...root.querySelectorAll<HTMLInputElement>('[name="demo-problem"]')];
   let server: Engine | undefined;
   let ladder = 0;
@@ -166,17 +167,18 @@ function bind(root: HTMLElement) {
       const problem = JSON.parse(server.Start(id, Math.floor(Math.random() * 1_000_000), terminal!.cols, terminal!.rows)) as Problem;
       ladder = problem.hints;
       $('[data-title]').textContent = problem.title;
-      $('[data-ticket]').textContent = problem.ticket;
+      // The app has a box for the explanation. The demo does not, so it does not ask for one.
+      $('[data-ticket]').textContent = problem.ticket.replace(/ Then explain[^.]*\.$/, '');
       hints.textContent = '';
       result.hidden = true;
       input.value = '';
       terminal!.reset();
       send('');
       if (!window.matchMedia('(pointer: coarse)').matches) terminal!.focus();
-      else if (first) $('[data-title]').focus({ preventScroll: true });
+      else if (first && !solo) $('[data-title]').focus({ preventScroll: true });
       status.textContent = '';
       // The ticket and the terminal start below the picker, often out of sight.
-      if (first && !$('[data-box]').hasAttribute('data-filled')) bringIntoView(lab);
+      if (first && !solo && !$('[data-box]').hasAttribute('data-filled')) bringIntoView(lab);
     } catch (error) {
       console.error(error);
       intro.hidden = false;
@@ -244,7 +246,10 @@ function bind(root: HTMLElement) {
       });
       more.append(next);
     }
-    more.append(element('span', 'text-sm text-muted', 'More problems, a written explanation of your fix, real virtual machines and optional local AI.'));
+    const extra = solo
+      ? 'The app has many more problems, lessons, and places you can walk into.'
+      : 'More problems, a written explanation of your fix, real virtual machines and optional local AI.';
+    more.append(element('span', 'text-sm text-muted', extra));
     result.append(more);
     heading.focus({ preventScroll: true });
     result.scrollIntoView({ block: 'nearest' });
@@ -293,6 +298,10 @@ function bind(root: HTMLElement) {
     input.value = '';
   });
 
+  // A visitor who asked the browser to save data presses Start instead.
+  const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (solo && !connection?.saveData) begin();
+
   document.addEventListener('astro:before-swap', () => {
     resized?.disconnect();
     terminal?.dispose();
@@ -300,9 +309,13 @@ function bind(root: HTMLElement) {
   }, { once: true });
 }
 
-document.addEventListener('astro:page-load', () => {
+function setUp() {
   const root = document.querySelector<HTMLElement>('[data-demo]');
   if (!root || root.dataset.bound) return;
   root.dataset.bound = '1';
   bind(root);
-});
+}
+
+// Pages with the site's router say when they are shown. The demo page has no router, so it starts at once.
+if (document.querySelector('meta[name="astro-view-transitions-enabled"]')) document.addEventListener('astro:page-load', setUp);
+else setUp();

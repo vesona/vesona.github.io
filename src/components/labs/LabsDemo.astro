@@ -10,11 +10,15 @@ const framework = 'public/demo/_framework';
 const files = readdirSync(framework).map((name) => ({ name, data: readFileSync(`${framework}/${name}`) }));
 const download = files.reduce((sum, f) => sum + gzipSync(f.data).length, 0);
 const unpacked = files.filter((f) => f.name.endsWith('.wasm')).reduce((sum, f) => sum + f.data.length, 0);
-const problems = [
+// `solo` is the small demo page: one problem, no heading of its own, and the server loads by itself.
+interface Props { solo?: boolean }
+const { solo = false } = Astro.props;
+const all = [
   { id: 'share-new-starter', title: 'One person cannot open the team report', level: 'Easy' },
   { id: 'inventory-offline', title: 'The inventory API is down', level: 'Medium' },
   { id: 'report-silent-failure', title: 'Failed, and the journal will not say why', level: 'Hard' },
 ];
+const problems = solo ? all.slice(0, 1) : all;
 const keys = [
   { label: 'Tab', send: '\t', name: 'Complete the word' },
   { label: '↑', send: '\x1b[A', name: 'Up: previous command' },
@@ -26,26 +30,26 @@ const keys = [
 ];
 ---
 
-<section id="fix" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-demo data-download={(download / 1048576).toFixed(1)} data-unpacked={unpacked}>
-  <div class="max-w-3xl mb-8">
+<section id="fix" class:list={['scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8', solo ? 'demo-solo pb-10' : 'py-16 sm:py-20 border-t border-line']} data-demo data-solo={solo ? '' : undefined} data-download={(download / 1048576).toFixed(1)} data-unpacked={unpacked}>
+  {!solo && <div class="max-w-3xl mb-8">
     <p class="label text-accent mb-3">Fix it yourself</p>
     <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-4">This server is broken. Your turn.</h2>
     <p class="font-serif text-lg text-muted leading-relaxed">
       The app's simulated server, its problems and its checks, running in your browser. Nothing to install, and nothing you type is sent anywhere. New to this? Keep the easy one and press Get a hint when you are stuck.
     </p>
-  </div>
+  </div>}
 
   <noscript><p class="margin-note">The demo needs JavaScript.</p></noscript>
 
-  <div class="demo-js flex flex-wrap items-center gap-3 mb-5">
-    <button type="button" data-start class="btn-primary cursor-pointer">Start the server</button>
-    <button type="button" data-full data-row class="btn-secondary cursor-pointer">Full screen</button>
+  <div class:list={['demo-js flex flex-wrap items-center gap-3', solo ? 'mb-2' : 'mb-5']}>
+    <button type="button" data-start hidden={solo} class="btn-primary cursor-pointer">Start the server</button>
+    <button type="button" data-full data-row hidden={solo} class="btn-secondary cursor-pointer">Full screen</button>
     <p data-status role="status" class="text-sm text-ink m-0 empty:hidden"></p>
   </div>
 
   <div data-box>
   <button type="button" data-full class="demo-leave btn-secondary cursor-pointer text-sm py-1.5 px-3">Full screen</button>
-  <fieldset class="border-0 p-0 m-0 mb-5 demo-js">
+  <fieldset hidden={solo} class="border-0 p-0 m-0 mb-5 demo-js">
     <legend class="label mb-2">Pick a problem</legend>
     <div class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-[3px] divide-y sm:divide-y-0 sm:divide-x divide-line">
       {problems.map((p, i) => (
@@ -111,6 +115,8 @@ const keys = [
 </section>
 
 <style is:global>
+  /* On its own page the ticket and the terminal should fit one laptop screen. */
+  .demo-solo:not(:has([data-filled])) [data-terminal] { height: clamp(18rem, calc(100vh - 22rem), 28rem); }
   [data-demo] .demo-leave { display: none; }
   [data-demo] [data-filled] { overflow: auto; padding: 1rem clamp(0.75rem, 3vw, 2.5rem) !important; }
   [data-demo] [data-filled] .demo-leave { display: flex; margin: 0 0 0.75rem auto; }
