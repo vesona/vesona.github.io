@@ -10,11 +10,15 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  // Facts about the page for search engines, in schema.org terms.
+  data?: object;
 }
 
-const { title, description, image = '/og-image.png' } = Astro.props;
+const { title, description, image = '/og-image.png', data } = Astro.props;
 const currentPath = Astro.url.pathname;
 const ogImageUrl = new URL(image, Astro.site).toString();
+// The one address each page should be known by. The error page has none.
+const canonical = currentPath.startsWith('/404') ? undefined : new URL(currentPath.replace(/\/?$/, '/'), Astro.site).toString();
 ---
 
 <!doctype html>
@@ -27,6 +31,9 @@ const ogImageUrl = new URL(image, Astro.site).toString();
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {data && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />

@@ -1,9 +1,20 @@
 ---
-import { GITHUB } from '../data/site';
+import { GITHUB, SITE_URL } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabVideo from '../components/LabVideo.astro';
 
 const linkedin = 'https://www.linkedin.com/in/brian-ashman-jr/';
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Brian Ashman',
+    url: `${SITE_URL}/about/`,
+    sameAs: [linkedin, 'https://github.com/brianashman'],
+  },
+};
 
 const path = [
   {
@@ -68,6 +79,7 @@ const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text
 
 <BaseLayout
   title="About Brian — Vesona"
+  data={data}
   description="Brian Ashman builds security tools and the systems to practice on. Looking for work in security engineering."
 >
   <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-28 sm:pb-32">
