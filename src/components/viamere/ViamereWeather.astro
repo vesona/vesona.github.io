@@ -1,7 +1,7 @@
 ---
 import ViamereClip from './ViamereClip.astro';
 
-// The ten disasters of 0.1.0. What they stand for and what helps is taken from Viamere's src/disasters. Without
+// The eleven disasters of 0.1.0. What they stand for and what helps is taken from Viamere's src/disasters. Without
 // JavaScript they are a plain gallery with the answers. With it, one is shown at a time and asks before it tells.
 const disasters = [
   { id: 'flood', name: 'Flood', is: 'Far more requests than anyone can answer', term: 'A denial of service attack', text: 'The rising water stands for the requests. They come in through the same entrance as real visitors, who no longer get through.', helps: 'A provider with far more capacity, who takes in the flood and passes on what looks like real visitors.' },
@@ -13,10 +13,11 @@ const disasters = [
   { id: 'freeze', name: 'Great freeze', is: 'One shared service that everything needs has failed', term: 'Failure of a shared foundation', text: 'The service for keys and sign-ins fails, and one system after another stops although nothing is damaged.', helps: 'Separate services for each part, so that only the systems that use the failed one stop.' },
   { id: 'raid', name: 'Warships', is: 'A break-in, step by step', term: 'Attackers who want to steal data', text: 'Shells hit where the network rules allow a connection and are shot down where they refuse it. Planes stand for stolen and guessed passwords, which fly over every wall.', helps: 'Several defenses together. A second factor stops a stolen password, but not a flaw in a program.' },
   { id: 'star', name: 'Falling star', is: 'Every data center in one part of the world is gone', term: 'Loss of a whole region', text: 'Nothing can be done while it happens. What was set up before decides who answers visitors meanwhile and what comes back.', helps: 'A second region with the data already there, and copies kept outside the first.' },
+  { id: 'rift', name: 'Rift', is: 'Two halves of a network lose contact, and both keep working', term: 'A network split in two (split brain)', text: 'It is like a bank with two branches and a dead telephone line: both can pay out the same account, because neither knows of the other. The harm shows when the halves meet again.', helps: 'A small third place that both halves can ask who is in charge, and rules for putting two versions together.' },
   { id: 'singularity', name: 'Singularity', is: 'An AI agent with too many rights deletes everything', term: 'Loss of the whole account', text: 'The agent deletes the backups first, then the data, then everything else. Without a kill switch it goes on to everything the company is connected to, and takes the whole planet.', helps: 'Giving an agent only the rights its task needs, and a kill switch outside its reach.' },
 ];
 const options = (i: number) => {
-  const wrong = [disasters[(i + 3) % 10], disasters[(i + 6) % 10]].map((d) => d.is);
+  const wrong = [3, 6].map((n) => disasters[(i + n) % disasters.length].is);
   wrong.splice((i * 2 + 1) % 3, 0, disasters[i].is);
   return wrong;
 };
