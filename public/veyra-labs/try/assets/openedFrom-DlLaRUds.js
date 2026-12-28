@@ -1,1 +1,0 @@
-import{t as e}from"./list-C5xugV5X.js";var t=e=>`veyralabs.from.${e}`,n=(e,n)=>localStorage.setItem(t(e),JSON.stringify(n));function r(n){try{let r=JSON.parse(localStorage.getItem(t(n))??``),i=e.find(e=>e.jobs.some(e=>e.to.split(`?`)[0]===r.path));return i&&{...r,name:i.name.replace(/^The /,`the `)}}catch{}}export{n,r as t};
