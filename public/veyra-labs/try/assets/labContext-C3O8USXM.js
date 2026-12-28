@@ -1,0 +1,1 @@
+var e,t=new Set,n=()=>t.forEach(e=>e());function r(t){return e=t,()=>{e===t&&(e=void 0),n()}}var i=()=>e?.lines()??``,a=`veyralabs:ask`,o=new Set,s=()=>[...o].find(e=>e.here());function c(e){return o.add(e),()=>void o.delete(e)}function l(e){let t=s();t?t.show(e):window.dispatchEvent(new CustomEvent(a,{detail:e}))}export{n as a,r as i,c as n,i as r,l as t};
