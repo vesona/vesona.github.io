@@ -11,6 +11,12 @@ const shown = [
     'new-noc', 'Recording of a network operations shift: the board shows what people need, and an update is written to them.'],
 ];
 
+const latest = [
+  ['Easier to start', 'Today, Problems and the checklist lead to the same first lesson and problem. Screens use plainer words, and the guesses of how long things take are gone.'],
+  ['More to learn', 'New lessons on Windows, IT support, backups, the cloud, switches and more, with new problems, scripting tasks and network builder jobs.'],
+  ['A sign-in', 'The app now asks a browser to sign in. Opening the app does that by itself, so most people will not notice.'],
+];
+
 const items = [
   ['After a job', 'See each command that changed a simulated server and which checks it moved. Then see good ways to do it.'],
   ['Respond in a SOC shift', 'Isolate a computer, block an address or reset a password, and see what your action changes.'],
@@ -22,6 +28,18 @@ const items = [
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
   <p class="label text-accent mb-3">New in 0.6</p>
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
+
+  <div class="mb-16 reveal">
+    <p class="label mb-4">Latest, in 0.6.3</p>
+    <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
+      {latest.map(([title, text]) => (
+        <li class="border-t-2 border-accent pt-4">
+          <h3 class="font-serif text-2xl text-ink mb-2">{title}</h3>
+          <p class="text-muted leading-relaxed m-0">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
 
   {shown.map(([label, title, text, name, alt]) => (
     <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16 reveal">
@@ -40,7 +58,7 @@ const items = [
     <div class="lg:col-span-4">
       <p class="label mb-2">Network builder</p>
       <h3 class="font-serif text-3xl text-ink mb-4">Set up a small office yourself.</h3>
-      <p class="text-muted leading-relaxed">Drag a switch and a router onto the floor plan, cable them, give the office its addresses and test it. One job for now, with hints and “Show me how”.</p>
+      <p class="text-muted leading-relaxed">Drag a switch and a router onto the floor plan, cable them, give the office its addresses and test it. The first job comes with hints and “Show me how”, and two more follow.</p>
     </div>
     <div class="lg:col-span-8 min-w-0">
       <div class="window-frame">
