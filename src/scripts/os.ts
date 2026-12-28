@@ -22,6 +22,55 @@ const moves = [['left', '← Left'], ['right', 'Right →'], ['up', '↑ Up'], [
 
 type Win = { app: string; el: HTMLElement; body: HTMLElement; frame?: HTMLIFrameElement; exact?: boolean };
 
+// How long a window takes to move to or from the dock, and to change size. The same feel as the desktops in Veyra Labs.
+const GLIDE = { duration: 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+
+/** The transform that makes a box laid out at `box` look as if it were at `as`. */
+function over(box: DOMRect, as: DOMRect) {
+  const x = as.x - box.x;
+  const y = as.y - box.y;
+  return `translate(${x}px, ${y}px) scale(${as.width / box.width}, ${as.height / box.height})`;
+}
+
+/** Where a window is on screen right now, also part of the way through a movement. */
+function seen(el: HTMLElement) {
+  return { box: el.getBoundingClientRect(), opacity: Number(getComputedStyle(el).opacity) };
+}
+
+/** Ends any movement, so the window is where the layout says it is. */
+function settle(el: HTMLElement) {
+  el.getAnimations().forEach((a) => a.cancel());
+  delete el.dataset.going;
+  el.inert = false;
+}
+
+/** Moves a window from where it was seen to where it is laid out now. */
+function glide(el: HTMLElement, from: ReturnType<typeof seen>) {
+  settle(el);
+  if (still.matches) return;
+  const to = el.getBoundingClientRect();
+  el.animate([
+    { transformOrigin: '0 0', transform: over(to, from.box), opacity: from.opacity },
+    { transformOrigin: '0 0', transform: 'none', opacity: 1 },
+  ], GLIDE);
+}
+
+/** Shrinks a window that has just been hidden into its button in the dock. It can't be used while it goes. */
+function shrink(el: HTMLElement, from: ReturnType<typeof seen>, button: HTMLElement) {
+  settle(el);
+  if (still.matches) return;
+  el.dataset.going = '';
+  el.inert = true;
+  const at = el.getBoundingClientRect();
+  const going = el.animate([
+    { transformOrigin: '0 0', transform: over(at, from.box), opacity: from.opacity },
+    { transformOrigin: '0 0', transform: over(at, button.getBoundingClientRect()), opacity: 0 },
+    // Gentler at the start than the other movements, so the eye can follow the window down.
+  ], { ...GLIDE, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+  // A movement that is cut short has been settled by whatever cut it short.
+  going.finished.then(() => settle(el), () => {});
+}
+
 let running = false;
 let busy = false;
 
@@ -125,9 +174,15 @@ export async function openDesktop(button: HTMLButtonElement) {
   });
   const front = (from: Win[] = wins) => from.filter((w) => !w.el.hidden).sort((a, b) => +b.el.style.zIndex - +a.el.style.zIndex)[0];
 
+  /** The app's button in the dock, or the dock itself for a page that has none. */
+  const iconOf = (w: Win) => dock.querySelector<HTMLElement>(`[data-app="${pathOf(w)}"]`) ?? dock.querySelector<HTMLElement>(`[data-app="${w.app}"]`) ?? dock;
+
   function raise(w: Win) {
     const restored = w.el.hidden;
+    // A window still on its way down turns back from where it is. Otherwise it comes out of the dock.
+    const from = !restored ? null : w.el.dataset.going === '' ? seen(w.el) : { box: iconOf(w).getBoundingClientRect(), opacity: 0 };
     w.el.hidden = false;
+    if (from) glide(w.el, from);
     if (+w.el.style.zIndex !== top) w.el.style.zIndex = `${++top}`;
     wins.forEach((other) => other.el.toggleAttribute('data-front', other === w));
     if (restored) {
@@ -221,7 +276,9 @@ export async function openDesktop(button: HTMLButtonElement) {
 
   const maximise = (w: Win) => {
     w.exact = false;
+    const from = seen(w.el);
     const on = w.el.toggleAttribute('data-max');
+    glide(w.el, from);
     w.el.querySelector('[data-do="max"]')!.setAttribute('aria-pressed', String(on));
     say(on ? 'Window maximised.' : 'Window back to its size.');
     fx?.play(on ? 'open' : 'close');
@@ -230,6 +287,7 @@ export async function openDesktop(button: HTMLButtonElement) {
   /** One step of moving or resizing, for the keyboard and for anyone who would rather not drag. */
   function nudge(w: Win, how: string) {
     if (w.el.hasAttribute('data-max')) maximise(w);
+    settle(w.el);
     const size = how === 'bigger' || how === 'smaller';
     const [dx, dy] = { left: [-48, 0], right: [48, 0], up: [0, -48], down: [0, 48], bigger: [64, 48], smaller: [-64, -48] }[how]!;
     shift(w, dx, dy, size, w.el.getBoundingClientRect());
@@ -259,6 +317,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     const size = target.classList.contains('os-grip');
     if (down.button || w.el.hasAttribute('data-max') || target.closest('button') || (!size && !target.closest('.os-title'))) return;
     down.preventDefault();
+    settle(w.el);
     const from = w.el.getBoundingClientRect();
     const move = (e: PointerEvent) => shift(w, e.clientX - down.clientX, e.clientY - down.clientY, size, from);
     const drop = () => {
@@ -314,7 +373,11 @@ export async function openDesktop(button: HTMLButtonElement) {
     else if (action === 'max') maximise(w);
     else if (action === 'move') movePanel(w, !!w.el.querySelector<HTMLElement>('.os-move')!.hidden);
     else {
+      const from = seen(w.el);
+      // Without this, the opening movement would play again when the window comes back.
+      delete w.el.dataset.new;
       w.el.hidden = true;
+      shrink(w.el, from, iconOf(w));
       marks();
       say(`${w.el.getAttribute('aria-label')} minimised.`);
       fx?.play('close');
@@ -361,7 +424,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     running = busy = false;
   };
   // Zooming or resizing must not leave a title bar off the screen.
-  const keep = () => wins.forEach((w) => { if (!w.el.hasAttribute('data-max')) shift(w, 0, 0, false, w.el.getBoundingClientRect()); });
+  const keep = () => wins.forEach((w) => { settle(w.el); if (!w.el.hasAttribute('data-max')) shift(w, 0, 0, false, w.el.getBoundingClientRect()); });
   addEventListener('resize', keep);
   addEventListener('keydown', escape);
   // The browser's Back button can change the page underneath.
@@ -373,6 +436,7 @@ export async function openDesktop(button: HTMLButtonElement) {
     out.setAttribute('aria-checked', 'false');
     fx?.play('out');
     await new Promise((done) => setTimeout(done, still.matches ? 0 : 220));
+    wins.forEach((w) => settle(w.el));
     // The page window in front is the one that grows back.
     const last = front(wins.filter((w) => w.frame));
     if (last) {
