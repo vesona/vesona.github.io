@@ -12,9 +12,10 @@ const shown = [
 ];
 
 const latest = [
-  ['Easier to start', 'Today, Problems and the checklist lead to the same first lesson and problem. Screens use plainer words, and the guesses of how long things take are gone.'],
-  ['More to learn', 'New lessons on Windows, IT support, backups, the cloud, switches and more, with new problems, scripting tasks and network builder jobs.'],
-  ['A sign-in', 'The app now asks a browser to sign in. Opening the app does that by itself, so most people will not notice.'],
+  ['Change records', 'After a job, write down what was wrong, what you changed, how you checked it and how to undo it. It is not scored. With a model loaded, it can ask what is unclear.'],
+  ['A controller', 'Walk the 3D places with a controller, use the things in them, and work the menu and the phone.'],
+  ['Easier AI', 'One button connects a running AI server, and Basalt can be chosen. Online services work with your own key and stay off until you agree.'],
+  ['Update now', 'From 0.6.4 on, a button can download a newer release, check that it is signed and restart the app.'],
 ];
 
 const items = [
@@ -30,8 +31,8 @@ const items = [
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
   <div class="mb-16 reveal">
-    <p class="label mb-4">Latest, in 0.6.3</p>
-    <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
+    <p class="label mb-4">Latest, in 0.6.4</p>
+    <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 list-none p-0 m-0">
       {latest.map(([title, text]) => (
         <li class="border-t-2 border-accent pt-4">
           <h3 class="font-serif text-2xl text-ink mb-2">{title}</h3>
