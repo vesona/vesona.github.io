@@ -1,0 +1,33 @@
+---
+// The film's own page. Google lists a video only from a page whose main content is that one video.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../data/site';
+
+const title = 'Veyra Labs video tour';
+const description = 'A short tour of Veyra Labs, a free hands-on IT and security training platform that runs on your own computer: its 3D places, desktop, scripting, networking and security shifts.';
+const film = '/media/veyralabs-promo.mp4';
+const poster = '/media/veyralabs-promo-work.webp';
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: title,
+  description,
+  thumbnailUrl: [`${SITE_URL}${poster}`],
+  uploadDate: '2026-12-27T04:18:04+00:00',
+  duration: 'PT1M36S',
+  contentUrl: `${SITE_URL}${film}`,
+};
+---
+
+<BaseLayout title={`${title} — Vesona`} description={description} image={poster} data={data}>
+  <section class="max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
+    <h1 class="font-serif text-3xl sm:text-4xl text-ink mb-5">{title}</h1>
+    <video class="w-full h-auto aspect-video bg-[#121411]" width="1280" height="720" controls playsinline preload="metadata" poster={poster} aria-label={title}>
+      <source src="/media/veyralabs-promo-small.mp4" type="video/mp4" media="(max-width: 767px)" />
+      <source src={film} type="video/mp4" />
+    </video>
+    <p class="text-muted leading-relaxed mt-5">{description} It was recorded in version 0.6.0 and plays with music.</p>
+    <p class="mt-3 mb-0"><a href="/veyra-labs/" class="text-accent underline underline-offset-4">About Veyra Labs and the download</a></p>
+  </section>
+</BaseLayout>

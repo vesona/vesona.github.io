@@ -1,7 +1,7 @@
 ---
 // The promo video has sound, so it never starts by itself and nothing but the poster loads until Play is pressed.
 const src = '/media/veyralabs-promo.mp4';
-const poster = '/media/veyralabs-promo.webp';
+const poster = '/media/veyralabs-promo-work.webp';
 // A third of the size, so it starts sooner on a phone.
 const small = '/media/veyralabs-promo-small.mp4';
 ---
@@ -9,13 +9,13 @@ const small = '/media/veyralabs-promo-small.mp4';
 <figure class="m-0">
   <div class="promo window-frame">
     <a href={src} data-promo data-astro-reload data-poster={poster} data-small={small} class="promo-start" aria-label="Play the Veyra Labs video, with sound">
-      <img src={poster} alt="" width="1280" height="720" loading="lazy" decoding="async" class="w-full h-auto block aspect-video" />
+      <img src={poster} alt="" width="1280" height="720" fetchpriority="high" class="w-full h-auto block aspect-video" />
       <span class="promo-play" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
       </span>
     </a>
   </div>
-  <figcaption class="text-xs text-muted mt-2.5">A short tour of Veyra Labs, recorded in version 0.6.0. It plays with music.</figcaption>
+  <figcaption class="text-xs text-muted mt-2.5">A short tour of Veyra Labs, recorded in version 0.6.0. It plays with music. <a href="/veyra-labs/tour" class="text-accent underline underline-offset-2">Watch it on its own page</a>.</figcaption>
 </figure>
 
 <style>
