@@ -1,6 +1,7 @@
 ---
 import { GITHUB, RELEASE } from '../../data/site';
-import PromoVideo from './PromoVideo.astro';
+import { Image } from 'astro:assets';
+import ticket from '../../assets/screenshots/story-ticket.png';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
@@ -9,14 +10,14 @@ import PromoVideo from './PromoVideo.astro';
     <div class="lg:col-span-5">
       <p class="label text-accent mb-3">Veyra Labs 0.6.5 · Early build</p>
       <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-5">
-        Walk in and fix it.
+        Practice the job before you have it.
       </h1>
       <p class="font-serif text-xl leading-snug text-ink border-l-2 border-accent pl-4 mb-5">
         <strong class="block font-semibold"><span class="whitespace-nowrap">No subscription.</span> <span class="whitespace-nowrap">No account.</span> <span class="whitespace-nowrap">No cloud needed.</span></strong>
-        A free, open-source IT and cybersecurity simulator. Practice help desk, system administration, networking and SOC work on your own computer.
+        A free, open-source, hands-on IT and security training platform that runs on your own computer.
       </p>
       <p class="font-serif text-lg text-muted leading-relaxed mb-8">
-        Something is not working. Find out why and fix it, in a terminal or by walking into the building. The app then checks what you did, including anything else you broke on the way.
+        Take a ticket, find the cause in a real-feeling terminal and fix it. The app checks what you did. Lessons, networking, security shifts, scripting and data practice are all in it.
       </p>
 
       <div class="flex flex-wrap items-center gap-3 mb-5">
@@ -50,9 +51,12 @@ import PromoVideo from './PromoVideo.astro';
       </p>
     </div>
 
-    <!-- Right column: the promo video -->
+    <!-- Right column: a ticket and its terminal -->
     <div class="lg:col-span-7">
-      <PromoVideo />
+      <div class="window-frame">
+        <div class="window-frame-bar"><span class="truncate">Veyra Labs — A ticket and its server</span></div>
+        <Image src={ticket} alt="A ticket saying the inventory service is down, beside a fresh terminal on a simulated server." widths={[480, 800, 1200, 1600]} sizes="(min-width: 1024px) 660px, 92vw" class="w-full h-auto block" loading="eager" fetchpriority="high" />
+      </div>
     </div>
   </div>
 </section>

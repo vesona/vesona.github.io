@@ -6,13 +6,14 @@ import LabsCarousel from '../components/labs/LabsCarousel.astro';
 import LabsWhatsNew from '../components/labs/LabsWhatsNew.astro';
 import LabsDrive from '../components/labs/LabsDrive.astro';
 import LabsAi from '../components/labs/LabsAi.astro';
+import LabsThreeD from '../components/labs/LabsThreeD.astro';
 import LabsCapabilities from '../components/labs/LabsCapabilities.astro';
 import LabsRequirements from '../components/labs/LabsRequirements.astro';
 import HowItsBuilt from '../components/HowItsBuilt.astro';
 import { GITHUB, RELEASE, SITE_URL } from '../data/site';
 
 const description =
-  'A free, open-source IT and cybersecurity simulator for Windows and Linux. Practice help desk, networking, Linux, Windows Server and SOC work on your own computer.';
+  'A free, open-source, hands-on IT and security training platform that runs on your own computer. Practice help desk, networking, Linux, Windows Server and SOC work.';
 
 // The same facts for search engines, in schema.org terms.
 const data = {
@@ -39,10 +40,11 @@ const data = {
   <LabsHero />
   <LabsStart />
   <LabsCarousel />
-  <LabsDrive />
+  <LabsCapabilities />
   <LabsWhatsNew />
   <LabsAi />
-  <LabsCapabilities />
+  <LabsThreeD />
+  <LabsDrive />
   <HowItsBuilt
     hardest="Checking that a student truly fixed a server — including catching side effects like overly permissive file modes — without relying on an AI model to grade the answer."
     approach="Every exercise runs deterministic state checks against the simulated Ubuntu server or a registered disposable VMware VM (in isolated systemd-nspawn containers when available)."
