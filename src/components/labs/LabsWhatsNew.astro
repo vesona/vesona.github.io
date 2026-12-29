@@ -12,13 +12,14 @@ const shown = [
 ];
 
 const latest = [
-  ['Change records', 'After a job, write down what was wrong, what you changed, how you checked it and how to undo it. It is not scored. With a model loaded, it can ask what is unclear.'],
-  ['A controller', 'Walk the 3D places with a controller, use the things in them, and work the menu and the phone.'],
-  ['Easier AI', 'One button connects a running AI server, and Basalt can be chosen. Online services work with your own key and stay off until you agree.'],
-  ['Update now', 'From 0.6.4 on, a button can download a newer release, check that it is signed and restart the app.'],
+  ['Data formats', 'Three new jobs where you read and fix JSON, YAML or SQL, with two new lessons about them.'],
+  ['Support calls', 'Two new calls from people who explain things badly. On every call you can ask the person to try it again.'],
+  ['Touch', 'Walk and use the 3D places by touch. So far this has only been tried on an emulated tablet and phone.'],
 ];
 
 const items = [
+  ['Change records', 'After a job, write down what you changed, how you checked it and how to undo it. It is not scored.'],
+  ['A controller', 'Walk the 3D places with a controller, and work the menu and the phone.'],
   ['After a job', 'See each command that changed a simulated server and which checks it moved. Then see good ways to do it.'],
   ['Respond in a SOC shift', 'Isolate a computer, block an address or reset a password, and see what your action changes.'],
   ['Better projects', 'A new networking project. Backup, leaver and team folder projects ask for more.'],
@@ -31,8 +32,8 @@ const items = [
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
   <div class="mb-16 reveal">
-    <p class="label mb-4">Latest, in 0.6.4</p>
-    <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 list-none p-0 m-0">
+    <p class="label mb-4">Latest, in 0.6.5</p>
+    <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
       {latest.map(([title, text]) => (
         <li class="border-t-2 border-accent pt-4">
           <h3 class="font-serif text-2xl text-ink mb-2">{title}</h3>
