@@ -1,0 +1,1 @@
+var e={side:0,forward:0,run:!1,yaw:0,pitch:0},t=(t,n)=>{e.yaw+=t,e.pitch+=n};function n(){let t={yaw:e.yaw,pitch:e.pitch};return e.yaw=e.pitch=0,t}function r(){e.side=e.forward=e.yaw=e.pitch=0,e.run=!1}var i=()=>e.side!==0||e.forward!==0;export{t as a,n as i,i as n,r,e as t};
