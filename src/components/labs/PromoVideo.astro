@@ -2,12 +2,14 @@
 // The promo video has sound, so it never starts by itself and nothing but the poster loads until Play is pressed.
 const src = '/media/veyralabs-promo.mp4';
 const poster = '/media/veyralabs-promo.webp';
+// A third of the size, so it starts sooner on a phone.
+const small = '/media/veyralabs-promo-small.mp4';
 ---
 
 <figure class="m-0">
   <div class="promo window-frame">
-    <a href={src} data-promo data-astro-reload data-poster={poster} class="promo-start" aria-label="Play the Veyra Labs video, with sound">
-      <img src={poster} alt="" width="1280" height="720" fetchpriority="high" class="w-full h-auto block aspect-video" />
+    <a href={src} data-promo data-astro-reload data-poster={poster} data-small={small} class="promo-start" aria-label="Play the Veyra Labs video, with sound">
+      <img src={poster} alt="" width="1280" height="720" loading="lazy" decoding="async" class="w-full h-auto block aspect-video" />
       <span class="promo-play" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
       </span>
@@ -33,7 +35,7 @@ const poster = '/media/veyralabs-promo.webp';
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     const video = document.createElement('video');
-    video.src = link.getAttribute('href')!;
+    video.src = window.matchMedia('(max-width: 767px)').matches ? link.dataset.small! : link.getAttribute('href')!;
     video.poster = link.dataset.poster!;
     video.controls = true;
     video.playsInline = true;
