@@ -2,7 +2,7 @@
 import LabVideo from '../LabVideo.astro';
 
 const shown = [
-  ['Scripting', 'Write it, then run it.', 'Sixteen tasks in Bash and PowerShell, with an editor beside the terminal. A script is checked by what it does. PowerShell runs on your own computer and is off until you allow it.',
+  ['Scripting', 'Write it, then run it.', 'Twenty tasks in Bash and PowerShell, with an editor beside the terminal. A script is checked by what it does. PowerShell runs on your own computer and is off until you allow it.',
     'new-script', 'Recording of a scripting task: a first line is typed, run, and checked against the requirements.'],
   ['Desktops', 'Work the way the job looks.', 'Linux problems and projects on the simulator have a desktop with files, services, disks, a firewall and more. There is also a small game.',
     'new-desktop', 'Recording of the simulated Linux desktop: files, network tools, disks and the game Last Hop.'],
@@ -11,9 +11,9 @@ const shown = [
 ];
 
 const latest = [
-  ['Data formats', 'Three new jobs where you read and fix JSON, YAML or SQL, with two new lessons about them.'],
-  ['Support calls', 'Two new calls from people who explain things badly. On every call you can ask the person to try it again.'],
-  ['Touch', 'Walk and use the 3D places by touch. So far this has only been tried on an emulated tablet and phone.'],
+  ['RHCSA practice', 'Lessons, a study plan, practice tasks and timed mock exams on a simulated Rocky Linux 10 server. No person has sat the exams against the clock yet.'],
+  ['Windows Server, simulated', 'New jobs you can do without a Windows Server VM of your own. They have not been compared with a real Windows Server.'],
+  ['Security and networks', 'New network incidents and security cases, including company email and cloud accounts.'],
 ];
 
 const items = [
@@ -31,7 +31,7 @@ const items = [
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
   <div class="mb-16 reveal">
-    <p class="label mb-4">Latest, in 0.6.5</p>
+    <p class="label mb-4">Latest, in 0.6.6</p>
     <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
       {latest.map(([title, text]) => (
         <li class="border-t-2 border-accent pt-4">

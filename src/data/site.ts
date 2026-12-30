@@ -4,4 +4,4 @@ export const SITE_URL = 'https://vesona.dev';
 export const GITHUB_ORG = 'vesona';
 
 export const GITHUB = `https://github.com/${GITHUB_ORG}`;
-export const RELEASE = `${GITHUB}/veyra-labs/releases/tag/v0.6.5`;
+export const RELEASE = `${GITHUB}/veyra-labs/releases/tag/v0.6.6`;
