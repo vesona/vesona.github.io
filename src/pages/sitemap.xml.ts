@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../data/site';
 
-// Every page file here, except the error page, plus the Veyra Labs demo (built from the app, in public/) and Viamere,
+// Every page file here, except the error page, plus Viamere,
 // which its own repository serves under this address.
 const paths = Object.keys(import.meta.glob('./**/*.astro'))
   .map((file) => file.slice(1).replace(/(index)?\.astro$/, '').replace(/\/?$/, '/'))
   .filter((path) => path !== '/404/')
-  .concat('/veyra-labs/try/', '/viamere/')
+  .concat('/viamere/')
   .sort();
 
 export const GET: APIRoute = () =>
