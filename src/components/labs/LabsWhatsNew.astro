@@ -2,18 +2,18 @@
 import LabVideo from '../LabVideo.astro';
 
 const shown = [
-  ['Scripting', 'Write it, then run it.', 'Twenty tasks in Bash and PowerShell, with an editor beside the terminal. A script is checked by what it does. PowerShell runs on your own computer and is off until you allow it.',
+  ['Scripting', 'Write it, then run it.', '26 tasks in Bash, PowerShell and Python, with an editor beside the terminal. A script is checked by what it does. PowerShell and Python run on your own computer and are off until you allow them.',
     'new-script', 'Recording of a scripting task: a first line is typed, run, and checked against the requirements.'],
   ['Desktops', 'Work the way the job looks.', 'Linux problems and projects on the simulator have a desktop with files, services, disks, a firewall and more. There is also a small game.',
-    'new-desktop', 'Recording of the simulated Linux desktop: files, network tools, disks and the game Last Hop.'],
+    'new-desktop', 'Recording of the simulated Linux desktop: the ticket and a terminal, the files, and the list of programs.'],
   ['Network operations', 'Keep two sites working.', 'Take a shift for a company\u2019s head office and warehouse, or one planned change after hours. Find the trouble, fix it or pass it on, and tell the people it affects.',
     'new-noc', 'Recording of a network operations shift: the board shows what people need, and an update is written to them.'],
 ];
 
 const latest = [
-  ['RHCSA practice', '176 RHCSA practice tasks and five timed mock exams. Lessons and a study plan come with them, on a simulated Rocky Linux 10 server. No person has sat the exams against the clock yet.'],
-  ['Windows Server, simulated', 'New jobs you can do without a Windows Server VM of your own. They have not been compared with a real Windows Server.'],
-  ['Security and networks', 'New network incidents and security cases, including company email and cloud accounts.'],
+  ['A new look', 'One menu for the operating system and one for security, networks and the cloud. Easier lessons, most Linux ones with a practice server beside the text, and themes you can make yourself.'],
+  ['Containers, networks and the cloud', 'Projects with Docker, Git and pipelines, jobs on a simulated AWS account and simulated routers, and Python tasks. They have not been compared with a real AWS account or router.'],
+  ['RHCSA practice', '176 RHCSA practice tasks and five timed mock exams. New: tasks on two real Rocky Linux servers of your own, in VMware. No person has sat the exams against the clock yet.'],
 ];
 
 const items = [
@@ -31,7 +31,7 @@ const items = [
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
   <div class="mb-16 reveal">
-    <p class="label mb-4">Latest, in 0.6.6</p>
+    <p class="label mb-4">Latest, in 0.6.7</p>
     <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
       {latest.map(([title, text]) => (
         <li class="border-t-2 border-accent pt-4">
