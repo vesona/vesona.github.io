@@ -5,6 +5,8 @@ export const root = document.documentElement;
 export const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const trim = (path: string) => path.replace(/\/$/, '') || '/';
 export const here = () => trim(location.pathname);
+/** The address a page is served at, with its final slash. Without it the server answers with a redirect. */
+export const address = (path: string) => path.replace(/^([^?#]*[^/?#])(?=$|[?#])/, '$1/');
 
 /** Runs a change as an animated switch, or at once where the browser can't animate it or motion is turned off. */
 export async function switching(way: 'in' | 'out', change: () => void) {

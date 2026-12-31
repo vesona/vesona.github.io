@@ -5,7 +5,7 @@ import './os-phone.css';
 import { terminal } from './os-apps';
 import { contact, project, projects } from './os-phone-apps';
 import { hear, music, musicControls } from './os-music';
-import { here, root, setTheme, still, switching, trim } from './os-shared';
+import { address, here, root, setTheme, still, switching, trim } from './os-shared';
 
 type App = { name: string; id: string; colour: string; art: string; dock?: boolean };
 
@@ -128,7 +128,7 @@ export async function openPhone(button: HTMLElement) {
       inside.addEventListener('keydown', (e) => e.key === 'Escape' && !e.defaultPrevented && goHome());
       named();
     });
-    frame.src = src;
+    frame.src = address(src);
     o.el.querySelector('.vy-content')!.append(frame);
   }
 
@@ -284,10 +284,10 @@ export async function openPhone(button: HTMLElement) {
     const to = (open && (pathIn(open) ?? (open.app.id.startsWith('/') ? open.app.id : open.app.id === 'bio' ? '/about' : undefined))) || here();
     if (to !== here()) {
       // With music on, the page changes without a reload, so it does not stop.
-      if (!music.on) return location.assign(to);
+      if (!music.on) return location.assign(address(to));
       teardown();
       delete root.dataset.osPhone;
-      return navigate(to);
+      return navigate(address(to));
     }
     switches().forEach((s) => s.setAttribute('aria-checked', 'false'));
     aim(tile(here()) ?? $('.vy-grid i').parentElement!);
@@ -324,7 +324,7 @@ export async function openPhone(button: HTMLElement) {
       open.pages.pop();
       // Back at the app's own screen, the page over it goes. The web app is a page all the way down.
       if (open.pages.length === 1 && open.app.id !== 'web') frameOf(open)!.remove();
-      else frameOf(open)!.contentWindow!.location.replace(open.pages.length === 1 ? '/' : open.pages.at(-1)!);
+      else frameOf(open)!.contentWindow!.location.replace(open.pages.length === 1 ? '/' : address(open.pages.at(-1)!));
     }
   };
   const escape = (e: KeyboardEvent) => e.key === 'Escape' && (open || switcher ? goHome() : leave());

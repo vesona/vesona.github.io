@@ -4,7 +4,7 @@ import { navigate } from 'astro:transitions/client';
 import './os.css';
 import { hear, music, musicControls } from './os-music';
 import { bio, terminal } from './os-apps';
-import { here, root, still, switching, trim, setTheme } from './os-shared';
+import { address, here, root, still, switching, trim, setTheme } from './os-shared';
 
 // name, what it opens, tile colour, drawing (24x24, stroked)
 const apps: [string, string, string, string][] = [
@@ -264,7 +264,7 @@ export async function openDesktop(button: HTMLButtonElement) {
         inside.addEventListener('keydown', (e) => e.key === 'Escape' && !e.defaultPrevented && back());
         named();
       });
-      frame.src = app;
+      frame.src = address(app);
       w.body.append(frame);
     }
     sizes.observe(w.body);
@@ -456,8 +456,8 @@ export async function openDesktop(button: HTMLButtonElement) {
         ).finished;
       }
       // With music on, the page changes without a reload, so it does not stop. The desktop goes with the old page.
-      if (music.on) navigate(path);
-      else location.assign(path);
+      if (music.on) navigate(address(path));
+      else location.assign(address(path));
       return;
     }
     if (last) {

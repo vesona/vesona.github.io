@@ -3,4 +3,4 @@ import { GITHUB, SITE_URL } from './site';
 
 export const LIVE = `${SITE_URL}/viamere/`;
 export const SOURCE = `${GITHUB}/viamere`;
-export const PAGE = '/projects/viamere';
+export const PAGE = '/projects/viamere/';
