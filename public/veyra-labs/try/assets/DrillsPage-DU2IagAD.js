@@ -1,0 +1,1 @@
+import{t as e}from"./DrillRunner-6NYrqB-A.js";import{$ as t,do as n,us as r}from"./index-Btk9X2Fs.js";var i=r();function a(){return i.jsxs(n,{wide:!0,title:`Network`,subtitle:`Read network output and work with IPv4. New numbers every time.`,children:[i.jsx(t,{set:`Network`}),i.jsx(e,{skill:`networking`})]})}export{a as default};
