@@ -11,12 +11,15 @@ const shown = [
 ];
 
 const latest = [
-  ['Lessons that teach first', 'All 168 lessons are rewritten: what a thing is, the commands and a few examples, then small goals to work out yourself.'],
-  ['A plan from zero and a bench', 'For Linux, 13 steps that start with your first command. On the bench, cable simulated servers, a switch and a router together and try anything.'],
-  ['RHCSA practice', '178 RHCSA practice tasks and six timed mock exams. The study plan is in a new order, so no task comes before its lesson. No person has sat the exams against the clock yet.'],
+  ['Logs, attack and defend', 'Search sign-in logs and write alert rules in KQL, the language of Microsoft Sentinel. Get into a practice server, then write a rule and close the way in. Two new AWS jobs cover an intruder and a password left in a script.'],
+  ['Switches and real routers', 'New jobs on simulated switches and a firewall. On a Rocky Linux server of your own, repair a network of real routers, and practice Docker and Podman.'],
+  ['Privacy and data', 'A new page in Settings lists what is saved, every address the app goes to and what an AI receives, with links to the code.'],
 ];
 
 const items = [
+  ['Lessons that teach first', 'Every lesson says what a thing is, shows the commands and a few examples, then sets small goals to work out yourself.'],
+  ['A plan from zero and a bench', 'For Linux, 13 steps that start with your first command. On the bench, cable simulated servers, a switch and a router together and try anything.'],
+  ['RHCSA practice', '178 RHCSA practice tasks and six timed mock exams, with no task before its lesson. No person has sat the exams against the clock yet.'],
   ['Containers, networks and the cloud', 'Projects with Docker, Git and pipelines, jobs on a simulated AWS account and simulated routers, and Python tasks. They have not been compared with a real AWS account or router.'],
   ['RHCSA on real servers', 'Tasks on two Rocky Linux servers of your own, in VMware, checked on the machines.'],
   ['Change records', 'After a job, write down what you changed, how you checked it and how to undo it. It is not scored.'],
@@ -33,7 +36,7 @@ const items = [
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">More like the job.</h2>
 
   <div class="mb-16 reveal">
-    <p class="label mb-4">Latest, in 0.6.8</p>
+    <p class="label mb-4">Latest, in 0.6.9</p>
     <ul class="grid grid-cols-1 md:grid-cols-3 gap-8 list-none p-0 m-0">
       {latest.map(([title, text]) => (
         <li class="border-t-2 border-accent pt-4">
